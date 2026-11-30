@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { FLAVORS } from "@/martin/data";
-import { FAQS, JOURNAL } from "./copy";
+import { FAQS } from "./copy";
 import { PRIVACY, REFUND, SHIPPING, TERMS } from "./policies";
+import ARTICLES from "./articles.json";
 import { DocBody, PageShell } from "./shell";
 
 function useSent() {
@@ -12,17 +13,42 @@ function useSent() {
 
 export function JournalPage() {
   return (
-    <PageShell kicker="The journal" title="Sunflower notes" lede="From the Mr. Martin journal. The full posts still live on the store.">
+    <PageShell
+      kicker="Articles"
+      title="Sunflower notes"
+      lede="Guides on eating, roasting, storing, and buying the seeds."
+    >
       <div className="journal">
-        {JOURNAL.map((post) => (
-          <article key={post.href}>
-            <p>{post.date}</p>
+        {ARTICLES.map((post) => (
+          <a className="journal-card" key={post.slug} href={`/articles/${post.slug}`}>
+            <img src={post.cover} alt="" />
+            <p>{post.minutes} min read</p>
             <h2>{post.title}</h2>
-            <p>{post.body}</p>
-            <a href={post.href}>Read on the store</a>
-          </article>
+            <p>{post.description}</p>
+          </a>
         ))}
       </div>
+    </PageShell>
+  );
+}
+
+export function ArticlePage({ slug }: { slug: string }) {
+  const post = ARTICLES.find((item) => item.slug === slug);
+  if (!post) {
+    return (
+      <PageShell kicker="Articles" title="That note is not here.">
+        <p><a href="/journal">Back to the articles</a></p>
+      </PageShell>
+    );
+  }
+  return (
+    <PageShell kicker="Articles" title={post.title} lede={`${post.author} · ${post.minutes} min read`}>
+      <figure className="article-cover">
+        <img src={post.cover} alt={post.alt} />
+      </figure>
+      <div className="article-body" dangerouslySetInnerHTML={{ __html: post.body }} />
+      {post.shop ? <aside className="article-shop" dangerouslySetInnerHTML={{ __html: post.shop }} /> : null}
+      {post.related ? <section className="article-related" dangerouslySetInnerHTML={{ __html: post.related }} /> : null}
     </PageShell>
   );
 }
@@ -134,7 +160,7 @@ export function SearchPage() {
     [query],
   );
   const posts = useMemo(
-    () => JOURNAL.filter((post) => `${post.title} ${post.body}`.toLowerCase().includes(query)),
+    () => ARTICLES.filter((post) => `${post.title} ${post.description}`.toLowerCase().includes(query)),
     [query],
   );
   const faqs = useMemo(
@@ -156,7 +182,7 @@ export function SearchPage() {
         ))}
         <h2>Journal</h2>
         {posts.length === 0 ? <p>No journal match.</p> : posts.map((post) => (
-          <a key={post.href} href="/journal">{post.title}</a>
+          <a key={post.slug} href={`/articles/${post.slug}`}>{post.title}</a>
         ))}
         <h2>FAQs</h2>
         {faqs.length === 0 ? <p>No question match.</p> : faqs.map((item) => (

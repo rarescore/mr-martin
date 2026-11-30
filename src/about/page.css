@@ -55,7 +55,7 @@
 .ab-mission-hero h2,
 .ab-grow h2,
 .ab-diff-item h3 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 0.96;
@@ -173,7 +173,7 @@
 
 .ab-diff-lead h2 {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(36px, 4vw, 64px);
   letter-spacing: -0.04em;

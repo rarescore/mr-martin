@@ -20,20 +20,22 @@ export function PageShell({
     <div className="site">
       <header className="site-nav">
         <a className="brand" href="/">
-          <span className="mark">M</span>
-          MR. MARTIN
+          <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <button type="button" className="menu-btn" aria-expanded={menu} onClick={() => setMenu(true)}>
           Menu
         </button>
         <nav className="site-links" aria-label="Pages">
-          <a href="/journal">Journal</a>
-          <a href="/contact">Contact us</a>
-          <a href="/#shop">Shop</a>
+          <a href="/">Home</a>
+          <a href="/journal">Articles</a>
+          <a href="/shop">Shop</a>
+          <a href="/subscribe">Subscribe</a>
+          <a href="/#range">Bundle</a>
           <a href="/about">About</a>
+          <a href="/contact">Contact us</a>
         </nav>
         <div className="nav-right">
-          <a className="cart-btn" href="/#shop" aria-label="Shopping cart">
+          <a className="cart-btn" href="/shop" aria-label="Shopping cart">
             <CartIcon />
           </a>
         </div>

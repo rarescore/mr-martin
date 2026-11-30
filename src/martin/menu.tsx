@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 
 const LINKS = [
-  { href: "/#flavors", label: "Flavors" },
-  { href: "/#inside", label: "Inside" },
-  { href: "/#shop", label: "Shop" },
-  { href: "/#range", label: "3 Pack" },
+  { href: "/", label: "Home" },
+  { href: "/journal", label: "Articles" },
+  { href: "/shop", label: "Shop" },
+  { href: "/subscribe", label: "Subscribe" },
+  { href: "/#range", label: "Bundle" },
   { href: "/about", label: "About" },
-  { href: "/journal", label: "Journal" },
   { href: "/contact", label: "Contact us" },
 ];
 
@@ -56,8 +56,7 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
     <div className="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
       <div className="menu-top">
         <a className="brand" href="/" onClick={onClose}>
-          <span className="mark">M</span>
-          MR. MARTIN
+          <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <button type="button" className="menu-close" onClick={onClose}>
           Close

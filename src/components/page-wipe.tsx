@@ -66,7 +66,7 @@ export function PageWipe() {
   return (
     <div className="page-wipe" aria-hidden="true">
       <i className="sq" />
-      <span className="mark">M</span>
+      <img className="logo" src="/logo.webp" alt="" />
     </div>
   );
 }

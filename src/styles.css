@@ -27,7 +27,17 @@
 
   body {
     margin: 0;
-    font-family: var(--font-sans);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 30, "WONK" 0;
+    letter-spacing: -0.02em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
+  }
+
+  :where(.count, .in-head, .menu-links a, .trade-copy h2, .shop h2, .reviews h2, .range h2, .ab-hero h1) {
+    font-variation-settings: "SOFT" 70, "WONK" 1;
   }
 }

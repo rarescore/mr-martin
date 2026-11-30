@@ -273,8 +273,7 @@ export function AboutPage() {
     <div className="page ab" ref={rootRef}>
       <header className="nav" data-tone={tone}>
         <a className="brand" href="/">
-          <span className="mark">M</span>
-          MR. MARTIN
+          <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <button
           type="button"
@@ -285,19 +284,20 @@ export function AboutPage() {
           Menu
         </button>
         <nav className="links" aria-label="Page">
-          <a href="/#flavors">Flavors</a>
-          <a href="/#inside">Inside</a>
-          <a href="/#shop">Shop</a>
-          <a href="/#range">3 Pack</a>
+          <a href="/">Home</a>
+          <a href="/journal">Articles</a>
+          <a href="/shop">Shop</a>
+          <a href="/#range">Bundle</a>
           <a href="/about" data-on="true">
             About
           </a>
+          <a href="/contact">Contact us</a>
         </nav>
         <div className="nav-right">
           <a className="store-link" href="https://mrmartin.com/collections/non-gmo-sunflower-seeds">
             Store
           </a>
-          <a className="cart-btn" href="/#shop" aria-label="Shopping cart">
+          <a className="cart-btn" href="/shop" aria-label="Shopping cart">
             <CartIcon />
           </a>
         </div>

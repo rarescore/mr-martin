@@ -120,8 +120,7 @@ export function SiteFooter() {
       </div>
       <div className="site-foot-base">
         <a className="brand" href="/">
-          <span className="mark">M</span>
-          MR. MARTIN
+          <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <p>Mr. Martin, Inc. · 622 Glenoaks Blvd, San Fernando, CA 91340 · (818) 361-9999</p>
       </div>

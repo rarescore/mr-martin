@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import {
   ASPECT,
   AUTOPLAY_MS,
   FLAVORS,
-  PACK_PRICE,
-  PACK_WAS,
   REELS,
   SEEDS,
   STEP_TURNS,
   STEPS,
   money,
   mod,
+  sizedPrice,
+  bagSizes,
   type Reel,
 } from "./data";
 import { SiteMenu, CartIcon } from "./menu";
@@ -20,14 +20,9 @@ import { TradeSection } from "@/site/trade";
 import "@/site/site.css";
 import "./page.css";
 
-type Line = {
-  key: string;
-  name: string;
-  detail: string;
-  price: number;
-  qty: number;
-  img: string;
-};
+let bagTick = () => {};
+
+import { readCart, withLine, writeCart, type Line } from "./cart";
 
 type Anim = { from: number; to: number; start: number; dur: number };
 
@@ -235,13 +230,14 @@ export function MartinPage() {
   const [nav, setNav] = useState("flavors");
   const [tone, setTone] = useState<"light" | "ink">("light");
   const [pick, setPick] = useState(() => FLAVORS.map((f) => f.packs.length - 1));
+  const [oz, setOz] = useState(() => FLAVORS.map((f) => (f.id === "salted" ? 1 : 0)));
   const [lines, setLines] = useState<Line[]>([]);
+  const cartHydrated = useRef(false);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [slots, setSlots] = useState<(number | null)[]>([null, null, null]);
+  const [box, setBox] = useState<number[]>([]);
+  const [held, setHeld] = useState(0);
   const [added, setAdded] = useState(false);
-  const touched = useRef(false);
-  const seeded = useRef(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -249,6 +245,10 @@ export function MartinPage() {
   const shopRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<HTMLElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const faceRef = useRef<HTMLSpanElement>(null);
+  const wellRef = useRef<HTMLDivElement>(null);
+  const packed = useRef(0);
   const reelsRef = useRef<HTMLElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
   const arcRef = useRef<HTMLDivElement>(null);
@@ -258,7 +258,7 @@ export function MartinPage() {
   const darkRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const cartRef = useRef<HTMLButtonElement>(null);
-  const bagRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const bagRefs = useRef<(HTMLElement | null)[]>([]);
   const innerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const pkRefs = useRef<(HTMLElement | null)[]>([]);
@@ -297,9 +297,9 @@ export function MartinPage() {
     let startX = 0;
     let slotPx = 320;
     let raf = 0;
-    let flip = { from: 0, to: 0, start: 0, dur: 1, cur: 0 };
+    let flip = { cur: 0, start: 0, seed: 0, lean: 0 };
     let lastStep = 0;
-    let reveal: { color: string; start: number; dur: number } | null = null;
+    let reveal: { color: string; ink: string; start: number; dur: number } | null = null;
     let poke: { index: number; start: number } | null = null;
     let shopAligned = -1;
     let shopGate = -1;
@@ -321,20 +321,27 @@ export function MartinPage() {
     }
 
     page.style.setProperty("--flav", FLAVORS[0].color);
+    page.style.setProperty("--paper", FLAVORS[0].paper);
+    page.style.setProperty("--ink", FLAVORS[0].ink);
 
     function publish(index: number) {
       const i = mod(Math.round(index));
       if (i === shownRef.current) return;
-      const prevColor = FLAVORS[shownRef.current].color;
+      const prev = FLAVORS[shownRef.current];
       shownRef.current = i;
       api.current.setShown(i);
+      const next = FLAVORS[i];
       if (reduce) {
-        page!.style.setProperty("--flav", FLAVORS[i].color);
+        page!.style.setProperty("--flav", next.color);
+        page!.style.setProperty("--paper", next.paper);
+        page!.style.setProperty("--ink", next.ink);
         return;
       }
-      reveal = { color: FLAVORS[i].color, start: performance.now(), dur: 420 };
-      revealEl!.style.background = FLAVORS[i].color;
-      page!.style.setProperty("--flav", prevColor);
+      reveal = { color: next.paper, ink: next.ink, start: performance.now(), dur: 420 };
+      revealEl!.style.background = next.paper;
+      page!.style.setProperty("--flav", prev.color);
+      page!.style.setProperty("--paper", prev.paper);
+      page!.style.setProperty("--ink", prev.ink);
     }
 
     function goTo(n: number) {
@@ -360,6 +367,7 @@ export function MartinPage() {
       goTo(n);
     };
 
+    let blockClick = false;
     function onDown(e: PointerEvent) {
       if (e.button !== 0) return;
       dragging = true;
@@ -379,7 +387,12 @@ export function MartinPage() {
         moved = true;
         anim = null;
         document.body.classList.add("dragging");
-        arc!.setPointerCapture(e.pointerId);
+        const cap = e.currentTarget as HTMLElement;
+        try {
+          cap.setPointerCapture(e.pointerId);
+        } catch {
+          /* the pointer may already be captured */
+        }
       }
       const now = performance.now();
       const inst = (e.clientX - lastX) / Math.max(16, now - lastT);
@@ -392,8 +405,15 @@ export function MartinPage() {
       if (!dragging) return;
       dragging = false;
       document.body.classList.remove("dragging");
-      if (arc!.hasPointerCapture(e.pointerId)) arc!.releasePointerCapture(e.pointerId);
+      blockClick = moved;
+      const cap = e.currentTarget as HTMLElement;
+      if (cap?.hasPointerCapture?.(e.pointerId)) cap.releasePointerCapture(e.pointerId);
       if (!moved) {
+        const bag = (e.target as Node | null) && bagRefs.current.find((node) => node?.contains(e.target as Node));
+        if (bag) {
+          settledAt = performance.now() + AUTOPLAY_MS;
+          return;
+        }
         const rel = e.clientX - window.innerWidth / 2;
         if (Math.abs(rel) > slotPx * 0.28) goTo(target + (rel > 0 ? 1 : -1));
         else poke = { index: mod(target), start: performance.now() };
@@ -409,6 +429,19 @@ export function MartinPage() {
     arc.addEventListener("pointermove", onMove);
     arc.addEventListener("pointerup", finish);
     arc.addEventListener("pointercancel", finish);
+    const onBagClick = (event: Event) => {
+      if (!blockClick) return;
+      event.preventDefault();
+      blockClick = false;
+    };
+    const bags = bagRefs.current.filter((bag): bag is HTMLElement => Boolean(bag));
+    bags.forEach((bag) => {
+      bag.addEventListener("pointerdown", onDown);
+      bag.addEventListener("pointermove", onMove);
+      bag.addEventListener("pointerup", finish);
+      bag.addEventListener("pointercancel", finish);
+      bag.addEventListener("click", onBagClick);
+    });
 
     function onKey(e: KeyboardEvent) {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -430,6 +463,13 @@ export function MartinPage() {
     window.addEventListener("pointerup", onCardsUp);
     window.addEventListener("pointercancel", onCardsUp);
 
+    const stills = new Map<string, HTMLElement[]>();
+    document.querySelectorAll<HTMLElement>("[data-bag-still]").forEach((el) => {
+      const id = el.dataset.bagStill || "";
+      const list = stills.get(id);
+      if (list) list.push(el);
+      else stills.set(id, [el]);
+    });
     const loop = (now: number) => {
       const vh = window.innerHeight;
       const vw = window.innerWidth;
@@ -472,24 +512,25 @@ export function MartinPage() {
         const f = Math.max(60, r * 0.35);
         revealEl.style.clipPath = `circle(${r}px at ${cx}px ${cy}px)`;
         if (t >= 1) {
-          page.style.setProperty("--flav", reveal.color);
+          page.style.setProperty("--paper", reveal.color);
+          page.style.setProperty("--ink", reveal.ink);
           revealEl.style.clipPath = "circle(0px at 50% 42%)";
           reveal = null;
         }
       }
 
-      const titleSpace = narrow ? 176 : 156;
-      const topRoom = narrow ? 108 : 92;
+      const titleSpace = narrow ? 132 : 100;
+      const topRoom = narrow ? 168 : 248;
       const maxH = vh - titleSpace - topRoom;
       const h0 = Math.min(
-        vh * (narrow ? 0.44 : 0.66),
-        narrow ? 400 : 680,
-        Math.max(narrow ? 250 : 240, maxH),
+        vh * (narrow ? 0.42 : 0.6),
+        narrow ? 380 : 620,
+        Math.max(narrow ? 230 : 220, maxH),
       );
       const hSide = h0 * (narrow ? 0.52 : 0.58);
       const gap = Math.max(narrow ? 14 : 36, vw * (narrow ? 0.016 : 0.04));
       slotPx = (h0 * ASPECT) / 2 + (hSide * ASPECT) / 2 + gap;
-      const cy = narrow ? (topRoom + (vh - titleSpace)) / 2 : topRoom + h0 / 2;
+      const cy = narrow ? (topRoom + (vh - titleSpace)) / 2 + 28 : topRoom + h0 / 2;
       const cx = vw / 2;
 
       const ir = inside.getBoundingClientRect();
@@ -498,22 +539,27 @@ export function MartinPage() {
       const p1 = clamp(1 - ir.top / vh, 0, 1);
       const sr = shop.getBoundingClientRect();
       const seedT = clamp((pScroll - 0.56) / 0.38, 0, 1);
-      const q = reduce ? 0 : easeIO(seedT);
       const stepIndex = clamp(Math.floor(Math.min(pScroll, 0.78) / 0.195), 0, 3);
+      const step2 = clamp((pScroll - 0.195) / 0.195, 0, 1);
+      const ingredientZoom = reduce
+        ? 0
+        : easeIO(clamp(step2 / 0.4, 0, 1)) * (1 - easeIO(clamp((step2 - 0.58) / 0.42, 0, 1)));
 
       if (stepIndex !== lastStep) {
-        flip.from = flip.cur;
-        flip.to = STEP_TURNS[stepIndex];
-        flip.start = now;
-        const turns = Math.abs(flip.to - flip.from) / 180;
-        flip.dur = reduce ? 1 : 720 * clamp(turns, 0.4, 2);
         lastStep = stepIndex;
         stepRef.current = stepIndex;
         api.current.setStep(stepIndex);
       }
       {
-        const t = clamp((now - flip.start) / flip.dur, 0, 1);
-        flip.cur = lerp(flip.from, flip.to, reduce ? 1 : sine(t));
+        const spinP = clamp(Math.min(pScroll, 0.78) / 0.78, 0, 1);
+        const targetAng = reduce ? 0 : spinP * 360;
+        const dt = Math.min(34, now - (flip.start || now));
+        flip.start = now;
+        const follow = reduce ? 1 : 1 - Math.exp(-dt / 110);
+        flip.cur += (targetAng - flip.cur) * follow;
+        if (Math.abs(targetAng - flip.cur) < 0.35) flip.cur = targetAng;
+        flip.lean = Math.max(-6, Math.min(6, (targetAng - flip.cur) * 0.05));
+        flip.seed = 0;
       }
 
       const active = mod(target);
@@ -521,7 +567,6 @@ export function MartinPage() {
       const activeCard = cardRefs.current[active];
       const shopNear = sr.top < vh * 1.15 && sr.bottom > vh * 0.15;
       if (
-        narrow &&
         scroller &&
         activeCard &&
         activeCard.offsetWidth > 2 &&
@@ -539,14 +584,10 @@ export function MartinPage() {
       if (!shopNear) shopGate = -1;
 
       const pkActive = pkRefs.current[active]?.getBoundingClientRect();
+      // 0 while the shop is still below, 1 once the cards have come up. After that the bag is the card.
       let p3 = 0;
       if (pkActive && pkActive.width > 2) {
-        const mid = pkActive.top + pkActive.height / 2;
-        const start = vh * 1.2;
-        const end = vh * (narrow ? 0.5 : 0.56);
-        p3 = clamp((start - mid) / Math.max(1, start - end), 0, 1);
-      } else {
-        p3 = clamp((vh - sr.top) / (vh * 0.9), 0, 1);
+        p3 = clamp((vh * 0.96 - sr.top) / (vh * 0.5), 0, 1);
       }
 
       const inBar = inBarRef.current?.getBoundingClientRect();
@@ -563,8 +604,15 @@ export function MartinPage() {
       const seeing = ir.bottom > 0 && ir.top < vh;
       front.style.transform = `translateY(${pinY}px)`;
       front.style.visibility = seeing ? "visible" : "hidden";
+      if (copyRef.current) {
+        copyRef.current.style.transform = `translateY(${pinY}px)`;
+        copyRef.current.style.visibility = seeing ? "visible" : "hidden";
+      }
       if (darkRef.current) darkRef.current.style.opacity = String(clamp((seedT - 0.34) / 0.5, 0, 1) * 0.42);
-      if (copyRef.current) copyRef.current.style.opacity = String(1 - clamp((seedT - 0.4) / 0.4, 0, 1));
+      if (copyRef.current) {
+        const seedFade = 1 - clamp((seedT - 0.4) / 0.4, 0, 1);
+        copyRef.current.style.opacity = String(seedFade * (1 - ingredientZoom * 0.9));
+      }
 
       const reviews = page.querySelector<HTMLElement>("#reviews");
       const trade = page.querySelector<HTMLElement>("#trade");
@@ -584,9 +632,9 @@ export function MartinPage() {
         if (rect && rect.top < vh * 0.35) section = id;
       }
       const tradeOpen = trade?.dataset.invert === "true";
-      const flavDark = (section === "flavors" || section === "inside") && FLAVORS[active].tone === "ink";
+      const flavDark = section === "flavors" || section === "inside";
       page.dataset.flavTone = FLAVORS[active].tone;
-      const ink = flavDark || section === "shop" || section === "reviews" || (section === "trade" && !tradeOpen);
+      const ink = flavDark || section === "shop" || section === "reviews" || section === "range" || (section === "trade" && !tradeOpen);
       const tone = ink ? "ink" : "light";
       if (section !== (page.dataset.nav ?? "flavors") || page.dataset.tone !== tone) {
         page.dataset.nav = section;
@@ -601,25 +649,24 @@ export function MartinPage() {
         if (!el || !inner) continue;
         const k = wrapK(j - pos);
         const ak = Math.abs(k);
-        const sign = Math.sign(k) || 1;
-        const bob = reduce ? 0 : Math.sin((now / 4600) * Math.PI * 2 + j * 1.37);
         let ax = cx + k * slotPx;
-        let ay = cy + ak * (narrow ? 10 : 18) - (bob * 0.5 + 0.5) * (reduce ? 0 : 8);
+        let ay = cy;
         let ah = lerp(h0, hSide, Math.min(ak, 1));
-        let arz = sign * Math.min(ak, 1) * 2 + bob * 0.35;
-        let ary = sign * Math.min(ak, 1) * 6;
+        let arz = 0;
+        const travel = k - Math.round(k);
+        let ary = reduce ? 0 : -travel * 58;
         let arx = 0;
         let aop = ak > 1.15 ? clamp(1 - (ak - 1.15) / 0.45, 0, 1) : 1;
+        if (ak > 1.85) aop = 0;
 
         const card = cardRefs.current[j];
-        const pk = pkRefs.current[j];
-        const pr = pk?.getBoundingClientRect();
+        const pr = j === active ? pkActive : null;
         let bx = ax;
         let by = ay;
         let bh = ah;
-        let brz = 8;
-        let bry = flip.cur + (reduce ? 0 : q * 320);
-        const inBob = reduce ? 0 : Math.sin((now / 2600) * Math.PI * 2) * 6;
+        let brz = 0;
+        let brx = flip.lean;
+        let bry = flip.cur;
         if (inBar && inBar.height > 2) {
           const pinned = ir.top <= 1 && ir.bottom >= vh - 1;
           const spot = {
@@ -627,15 +674,34 @@ export function MartinPage() {
             y: inBar.top + inBar.height / 2,
             h: inBar.height,
           };
-          if (pinned) heldInside = spot;
-          if (pinned || !heldInside) {
+          if (pinned) {
+            if (
+              !heldInside ||
+              Math.abs(heldInside.x - spot.x) > 1 ||
+              Math.abs(heldInside.y - spot.y) > 1 ||
+              Math.abs(heldInside.h - spot.h) > 1
+            ) {
+              heldInside = spot;
+            }
+            bx = heldInside.x;
+            by = heldInside.y;
+            bh = heldInside.h;
+          } else if (!heldInside) {
             bx = spot.x;
-            by = spot.y + inBob;
+            by = spot.y;
             bh = spot.h;
           } else {
             bx = heldInside.x;
             by = heldInside.y;
             bh = heldInside.h;
+          }
+          if (ingredientZoom > 0.001) {
+            const scale = 1 + ingredientZoom * (narrow ? 0.95 : 1.25);
+            const destX = lerp(bx, vw * 0.5, ingredientZoom);
+            const destY = lerp(by, vh * 0.47, ingredientZoom);
+            bh *= scale;
+            bx = destX;
+            by = destY - (0.46 - 0.5) * bh * ingredientZoom;
           }
         }
         let cxp = bx;
@@ -655,7 +721,7 @@ export function MartinPage() {
         }
 
         const e1 = easeIO(p1);
-        const e3 = easeIO(p3);
+        const e3 = p3;
         let x = ax;
         let y = ay;
         let h = ah;
@@ -669,7 +735,7 @@ export function MartinPage() {
           h = lerp(lerp(ah, bh, e1), ch, e3);
           rz = lerp(lerp(arz, brz, e1), crz, e3);
           ry = lerp(lerp(ary, bry, e1), cry, e3);
-          rx = lerp(lerp(arx, 0, e1), crx, e3);
+          rx = lerp(lerp(arx, brx, e1), crx, e3);
           op = 1;
           if (poke && poke.index === j) {
             const pt = clamp((now - poke.start) / 500, 0, 1);
@@ -679,19 +745,42 @@ export function MartinPage() {
             el.style.width = `${h * ASPECT * sx}px`;
             if (pt >= 1) poke = null;
           }
-          card?.classList.toggle("live", p3 > 0.45);
+          card?.classList.toggle("live", p3 > 0.2);
         } else {
           op = aop * fadeOthers;
           card?.classList.remove("live");
         }
 
-        const w = j === active && poke ? Number.parseFloat(el.style.width) || h * ASPECT : h * ASPECT;
-        el.style.width = `${w}px`;
-        el.style.height = `${h}px`;
-        el.style.opacity = String(op);
-        el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0)`;
+        const landed = j === active && p3 >= 1 && pr && pr.width > 2;
+        const rawW = landed ? pr.width : j === active && poke ? Number.parseFloat(el.style.width) || h * ASPECT : h * ASPECT;
+        const rw = Math.round(rawW);
+        const rh = Math.round(h);
+        const tx = Math.round(x - rw / 2);
+        const ty = Math.round(y - rh / 2);
+        if (el.style.width !== `${rw}px`) el.style.width = `${rw}px`;
+        if (el.style.height !== `${rh}px`) el.style.height = `${rh}px`;
+        const nextOpacity = op < 0.01 ? "0" : op.toFixed(3);
+        if (el.style.opacity !== nextOpacity) el.style.opacity = nextOpacity;
+        const nextTransform = `perspective(1400px) translate3d(${tx}px, ${ty}px, 0)`;
+        if (el.style.transform !== nextTransform) el.style.transform = nextTransform;
         el.style.zIndex = String(j === active ? 12 : 8 + Math.round((1.5 - ak) * 2));
+        el.style.pointerEvents = op > 0.45 ? "auto" : "none";
+        el.style.cursor = op > 0.45 ? "pointer" : "default";
+        const model = FLAVORS[j].model;
         inner.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+        if (model) {
+          el.dataset.rx = rx.toFixed(2);
+          el.dataset.ry = ry.toFixed(2);
+          el.dataset.rz = rz.toFixed(2);
+          el.dataset.bagOpacity = op < 0.03 ? "0" : op.toFixed(3);
+          const hide = op > 0.08 ? "0" : "1";
+          const list = stills.get(FLAVORS[j].id);
+          if (list) {
+            for (const still of list) {
+              if (still.dataset.bagOpacity !== hide) still.dataset.bagOpacity = hide;
+            }
+          }
+        }
       }
 
       const origin = { x: cx, y: cy };
@@ -703,6 +792,8 @@ export function MartinPage() {
           origin.y = Number(mx[2]) + activeEl.offsetHeight / 2;
         }
       }
+      bagTick();
+
       bitRefs.current.forEach((bit, i) => {
         if (!bit) return;
         if (reduce || seedT <= 0.004) {
@@ -737,6 +828,13 @@ export function MartinPage() {
       arc.removeEventListener("pointermove", onMove);
       arc.removeEventListener("pointerup", finish);
       arc.removeEventListener("pointercancel", finish);
+      bags.forEach((bag) => {
+        bag.removeEventListener("pointerdown", onDown);
+        bag.removeEventListener("pointermove", onMove);
+        bag.removeEventListener("pointerup", finish);
+        bag.removeEventListener("pointercancel", finish);
+        bag.removeEventListener("click", onBagClick);
+      });
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onCardsDown);
       window.removeEventListener("pointerup", onCardsUp);
@@ -746,29 +844,27 @@ export function MartinPage() {
   }, []);
 
   useEffect(() => {
-    const el = rangeRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting || seeded.current || touched.current) return;
-        seeded.current = true;
-        const a = shownRef.current;
-        window.setTimeout(() => setSlots([a, null, null]), 200);
-        window.setTimeout(() => setSlots([a, mod(a + 1), null]), 400);
-        window.setTimeout(() => setSlots([a, mod(a + 1), mod(a + 2)]), 600);
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    const urls = FLAVORS.flatMap((flavor) => (flavor.model ? [flavor.model] : []));
+    import("./bags3d").then(({ ensureBagStage, tickBags }) => {
+      ensureBagStage(urls);
+      bagTick = tickBags;
+    });
   }, []);
 
+  useEffect(() => {
+    setLines(readCart());
+  }, []);
+
+  useEffect(() => {
+    if (!cartHydrated.current) {
+      cartHydrated.current = true;
+      return;
+    }
+    writeCart(lines);
+  }, [lines]);
+
   function addLine(line: Omit<Line, "qty">) {
-    setLines((prev) => {
-      const hit = prev.find((l) => l.key === line.key);
-      if (!hit) return [...prev, { ...line, qty: 1 }];
-      return prev.map((l) => (l.key === line.key ? { ...l, qty: l.qty + 1 } : l));
-    });
+    setLines((prev) => withLine(prev, line));
   }
 
   function fly(from: HTMLElement, src: string) {
@@ -802,55 +898,130 @@ export function MartinPage() {
   function addBag(index: number) {
     const f = FLAVORS[index];
     const pack = f.packs[pick[index]] ?? f.packs[0];
+    const size = bagSizes(f.id)?.[oz[index]] ?? null;
+    const price = size ? sizedPrice(f.packs[0].price, pack.price, size.unit) : pack.price;
     const from = pkRefs.current[index];
     if (from) fly(from, f.front);
     addLine({
-      key: `${f.id}-${pack.count}`,
+      key: `${f.id}-${size?.label ?? "bag"}-${pack.count}`,
       name: f.name,
-      detail: `${pack.count} bags`,
-      price: pack.price,
+      detail: `${pack.count === 1 ? "1 bag" : `${pack.count} bags`}${size ? ` · ${size.label}` : ""}`,
+      price,
       img: f.front,
     });
   }
 
-  function addThumb(index: number) {
-    touched.current = true;
-    setSlots((prev) => {
-      const next = [...prev];
-      const hole = next.findIndex((s) => s === null);
-      if (hole === -1) return prev;
-      next[hole] = index;
-      return next;
-    });
+  function bagPrice(index: number) {
+    const packs = FLAVORS[index].packs;
+    return (packs.find((pack) => pack.count === 1) ?? packs[0]).price;
   }
 
-  function clearSlot(i: number) {
-    touched.current = true;
-    setSlots((prev) => prev.map((s, idx) => (idx === i ? null : s)));
+  function addToBox(index: number) {
+    setBox((prev) => (prev.length >= 16 ? prev : [...prev, index]));
+  }
+
+  function dropIntoBox(index: number) {
+    if (packed.current >= 16) return;
+    const slot = packed.current;
+    packed.current += 1;
+    const from = faceRef.current?.getBoundingClientRect();
+    const well = wellRef.current?.getBoundingClientRect();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!from || !well || from.width < 2 || reduce) {
+      addToBox(index);
+      return;
+    }
+    const source = faceRef.current?.querySelector("canvas");
+    const node = document.createElement("canvas");
+    node.width = source?.width || 560;
+    node.height = source?.height || 904;
+    const ctx = node.getContext("2d");
+    if (source && ctx) ctx.drawImage(source, 0, 0);
+    else {
+      const img = new Image();
+      img.src = FLAVORS[index].front;
+      img.onload = () => ctx?.drawImage(img, 0, 0, node.width, node.height);
+    }
+    const col = slot % 4;
+    const row = Math.floor(slot / 4);
+    const cellW = well.width / 4;
+    const cellH = well.height / 4;
+    const bagH = cellH * 0.9;
+    const bagW = bagH * ASPECT;
+    const dx = well.left + col * cellW + cellW / 2 - (from.left + from.width / 2);
+    const dy = well.top + row * cellH + cellH - bagH / 2 - (from.top + from.height / 2);
+    const scale = bagW / from.width;
+    node.style.cssText = `position:fixed;z-index:40;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;pointer-events:none;filter:drop-shadow(0 18px 10px rgba(26,33,71,.25));`;
+    document.body.appendChild(node);
+    const anim = node.animate(
+      [
+        { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", offset: 0 },
+        { transform: `translate3d(${dx * 0.2}px, ${Math.min(dy * 0.35, -30)}px, 0) rotate(-11deg) scale(0.86)`, offset: 0.28 },
+        { transform: `translate3d(${dx}px, ${dy + 14}px, 0) rotate(6deg) scale(${scale})`, offset: 0.78 },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) rotate(0deg) scale(${scale})`, offset: 1 },
+      ],
+      { duration: 860, easing: "cubic-bezier(.45,.05,.2,1)", fill: "forwards" },
+    );
+    anim.onfinish = () => {
+      node.remove();
+      addToBox(index);
+      window.setTimeout(() => window.dispatchEvent(new Event("scroll")), 40);
+    };
+  }
+
+  function grabBag(index: number, event: ReactPointerEvent<HTMLButtonElement>) {
+    if (box.length >= 16) return;
+    const from = event.currentTarget;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let moved = false;
+    const ghost = document.createElement("img");
+    ghost.src = FLAVORS[index].front;
+    ghost.alt = "";
+    const rect = from.getBoundingClientRect();
+    ghost.style.cssText = `position:fixed;z-index:80;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;object-fit:contain;pointer-events:none;`;
+    document.body.appendChild(ghost);
+    const move = (e: PointerEvent) => {
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (dx * dx + dy * dy > 36) moved = true;
+      ghost.style.transform = `translate(${dx}px, ${dy}px)`;
+    };
+    const up = (e: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      ghost.remove();
+      const bin = boxRef.current?.getBoundingClientRect();
+      const dropped = bin && e.clientX >= bin.left && e.clientX <= bin.right && e.clientY >= bin.top && e.clientY <= bin.bottom;
+      if (!moved || dropped) addToBox(index);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
   }
 
   function buyPack() {
-    if (slots.some((s) => s === null)) return;
-    slots.forEach((s, i) => {
-      if (s === null) return;
-      const img = document.querySelector<HTMLElement>(`[data-slot="${i}"] img`);
-      if (img) fly(img, FLAVORS[s].front);
+    if (box.length === 0) return;
+    const names = box.map((slot) => FLAVORS[slot].name).join(", ");
+    const due = Math.round(box.reduce((sum, slot) => sum + bagPrice(slot), 0) * 100) / 100;
+    addLine({
+      key: `bundle-${names}-${due}`,
+      name: "Your bundle",
+      detail: names,
+      price: due,
+      img: FLAVORS[box[0]].front,
     });
-    const names = slots.map((s) => (s === null ? "" : FLAVORS[s].name)).join(", ");
-    window.setTimeout(() => {
-      addLine({
-        key: `pack-${names}`,
-        name: "3 pack",
-        detail: names,
-        price: PACK_PRICE,
-        img: FLAVORS[slots[0] ?? 0].front,
-      });
-      setSlots([null, null, null]);
-      touched.current = true;
-      setAdded(true);
-      window.setTimeout(() => setAdded(false), 1600);
-    }, 60);
+    setBox([]);
+    setAdded(true);
+    setOpen(true);
+    window.setTimeout(() => setAdded(false), 1600);
   }
+
+  const boxTotal = Math.round(box.reduce((sum, slot) => sum + bagPrice(slot), 0) * 100) / 100;
+  const tally = FLAVORS.map((flavor, index) => ({
+    flavor,
+    index,
+    count: box.filter((slot) => slot === index).length,
+  })).filter((row) => row.count > 0);
 
   function scrollToStep(i: number) {
     const section = insideRef.current;
@@ -861,31 +1032,27 @@ export function MartinPage() {
     window.scrollTo({ top: start + p * span, behavior: "smooth" });
   }
 
-  const full = slots.every((s) => s !== null);
-  const missing = slots.filter((s) => s === null).length;
-
   return (
     <div className="page" ref={pageRef}>
       <header className="nav" data-tone={tone}>
         <a className="brand" href="#flavors">
-          <span className="mark">M</span>
-          MR. MARTIN
+          <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <button type="button" className="menu-btn" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
           Menu
         </button>
         <nav className="links" aria-label="Page">
-          {[
-            ["flavors", "Flavors"],
-            ["inside", "Inside"],
-            ["shop", "Shop"],
-            ["range", "3 Pack"],
-          ].map(([id, label]) => (
-            <a key={id} href={`#${id}`} data-on={nav === id}>
-              {label}
-            </a>
-          ))}
+          <a href="#flavors" data-on={nav === "flavors" || nav === "inside" || nav === "shop"}>
+            Home
+          </a>
+          <a href="/journal">Articles</a>
+          <a href="/shop">Shop</a>
+          <a href="/subscribe">Subscribe</a>
+          <a href="#range" data-on={nav === "range"}>
+            Bundle
+          </a>
           <a href="/about">About</a>
+          <a href="/contact">Contact us</a>
         </nav>
         <div className="nav-right">
           <a className="store-link" href="https://mrmartin.com/collections/non-gmo-sunflower-seeds">
@@ -901,19 +1068,17 @@ export function MartinPage() {
 
       <section className="hero" id="flavors" ref={heroRef}>
         <div className="reveal" ref={revealRef} />
-        <div className="rings" />
-        <p className="count" aria-hidden="true">
-          {flavor.num}
-        </p>
         <div className="hero-copy">
           <p className="kicker">Freshly roasted in California</p>
           <h1 key={flavor.id}>
-            {flavor.name.split(" ").map((word) => (
-              <span key={word}>
-                {word}
-                <br />
-              </span>
-            ))}
+            <a href={`/product/${flavor.id}`}>
+              {flavor.name.split(" ").map((word) => (
+                <span key={word}>
+                  {word}
+                  <br />
+                </span>
+              ))}
+            </a>
           </h1>
           <p className="hero-line">{flavor.line}</p>
         </div>
@@ -938,19 +1103,22 @@ export function MartinPage() {
       </div>
 
       {FLAVORS.map((f, i) => (
-        <div className="bag" key={f.id} ref={(n) => { bagRefs.current[i] = n; }}>
+        <a className="bag" href={`/product/${f.id}`} key={f.id} data-bag-view={f.model} ref={(n) => { bagRefs.current[i] = n; }}>
           <div className="bag-inner" ref={(n) => { innerRefs.current[i] = n; }}>
-            <img
-              className="face front"
-              src={f.front}
-              alt={`${f.name} sunflower seeds`}
-              decoding="async"
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "low"}
-            />
-            <img className="face back" src={f.back} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+            {f.model ? null : (
+              <>
+                <img
+                  className="face front"
+                  src={f.front}
+                  alt={`${f.name} sunflower seeds`}
+                  decoding="async"
+                  loading={i === 0 ? "eager" : "lazy"}
+                />
+                <img className="face back" src={f.back} alt="" loading="lazy" decoding="async" />
+              </>
+            )}
           </div>
-        </div>
+        </a>
       ))}
 
       <section className="inside" id="inside" ref={insideRef}>
@@ -959,27 +1127,19 @@ export function MartinPage() {
           <div className="in-bar" ref={inBarRef} />
         </div>
       </section>
+      <div className="in-back" ref={copyRef}>
+        <h2 className="in-head" key={`${step}-${flavor.id}`}>
+          {head.split("\n").map((line, i) => (
+            <span key={`${line}-${i}`}>
+              {line}
+              <br />
+            </span>
+          ))}
+        </h2>
+      </div>
       <div className="in-front" ref={inFrontRef}>
         <div className="frame">
-          <div ref={copyRef}>
-            <p className="in-num">{STEPS[step].num}</p>
-            <h2 className="in-head" key={`${step}-${flavor.id}`}>
-              {head.split("\n").map((line, i) => (
-                <span key={`${line}-${i}`}>
-                  {line}
-                  <br />
-                </span>
-              ))}
-            </h2>
-            <p className="in-cap">{STEPS[step].cap}</p>
-            <div className="step-pills">
-              {STEPS.map((s, i) => (
-                <button key={s.num} data-on={step === i} onClick={() => scrollToStep(i)} aria-label={`Step ${s.num}`}>
-                  {s.num}
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="in-cap">{STEPS[step].cap}</p>
         </div>
       </div>
       <div className="storm" aria-hidden="true">
@@ -987,7 +1147,7 @@ export function MartinPage() {
           <i
             key={i}
             ref={(n) => { bitRefs.current[i] = n; }}
-            style={{ backgroundImage: `url(${p.src})`, width: p.size, height: p.size * 0.72 }}
+            style={{ backgroundImage: `url(${p.src})`, width: p.size, height: p.size }}
           />
         ))}
       </div>
@@ -999,18 +1159,27 @@ export function MartinPage() {
             <br />
             A BAG
           </h2>
-          <p>Three roasts, roasted in California. Choose a 3, a 6, or a 12 where we pack it that way.</p>
+          <p>Eleven flavors. One bag, or the case. Roasted in California.</p>
         </div>
-        <div className="cards" ref={cardsRef}>
+        <div className="cards" ref={cardsRef} data-many={FLAVORS.length > 3}>
           {FLAVORS.map((f, i) => {
             const pack = f.packs[pick[i]] ?? f.packs[0];
+            const sizes = bagSizes(f.id);
+            const size = sizes?.[oz[i]] ?? null;
+            const price = size ? sizedPrice(f.packs[0].price, pack.price, size.unit) : pack.price;
             return (
               <article
                 key={f.id}
                 className="card"
                 data-tone={f.tone}
+                data-paper="true"
                 ref={(n) => { cardRefs.current[i] = n; }}
-                style={{ background: f.color }}
+                style={{
+                  background: f.paper,
+                  color: f.ink,
+                  ["--card-ink"]: f.ink,
+                  ["--card-paper"]: f.paper,
+                } as CSSProperties}
                 onMouseMove={(e) => {
                   if (!window.matchMedia("(pointer: fine)").matches) return;
                   const r = e.currentTarget.getBoundingClientRect();
@@ -1018,32 +1187,75 @@ export function MartinPage() {
                   const y = (e.clientY - r.top) / r.height - 0.5;
                   e.currentTarget.dataset.tx = x.toFixed(3);
                   e.currentTarget.dataset.ty = y.toFixed(3);
-                  e.currentTarget.style.transform = `translateY(-8px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+                  const img = e.currentTarget.querySelector<HTMLImageElement>(".pk img");
+                  if (img) img.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.dataset.tx = "0";
                   e.currentTarget.dataset.ty = "0";
-                  e.currentTarget.style.transform = "";
+                  const img = e.currentTarget.querySelector<HTMLImageElement>(".pk img");
+                  if (img) img.style.transform = "";
                 }}
               >
-                <h3>{f.name}</h3>
+                <h3>
+                  <a href={`/product/${f.id}`}>{f.name}</a>
+                </h3>
                 <p className="sub">{f.line}</p>
                 <div className="pk" ref={(n) => { pkRefs.current[i] = n; }}>
-                  <img src={f.front} alt="" loading="lazy" decoding="async" />
+                  <a href={`/product/${f.id}`}>
+                    <img src={f.front} alt="" loading="lazy" decoding="async" data-bag-view={f.model} data-bag-still={f.id} />
+                  </a>
                 </div>
+                {sizes ? (
+                  <div className="oz" role="group" aria-label={`${f.name} bag size`}>
+                    {sizes.map((item, si) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        data-on={oz[i] === si}
+                        onClick={() => setOz((prev) => prev.map((v, idx) => (idx === i ? si : v)))}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="sizes" role="group" aria-label={`${f.name} pack size`}>
-                  {f.packs.map((p, pi) => (
-                    <button key={p.count} data-on={pick[i] === pi} onClick={() => setPick((prev) => prev.map((v, idx) => (idx === i ? pi : v)))}>
-                      {p.count}
-                    </button>
-                  ))}
+                  {f.packs[0]?.count === 1 ? (
+                    <div className="size-one">
+                      <button
+                        data-on={pick[i] === 0}
+                        data-one="true"
+                        onClick={() => setPick((prev) => prev.map((v, idx) => (idx === i ? 0 : v)))}
+                      >
+                        1
+                      </button>
+                    </div>
+                  ) : null}
+                  <div className="size-packs">
+                    {f.packs.map((p, pi) =>
+                      p.count === 1 ? null : (
+                        <button
+                          key={p.count}
+                          data-on={pick[i] === pi}
+                          onClick={() => setPick((prev) => prev.map((v, idx) => (idx === i ? pi : v)))}
+                        >
+                          {p.count}
+                        </button>
+                      ),
+                    )}
+                  </div>
                 </div>
                 <div className="buy-row">
                   <div className="price">
-                    {money(pack.price)}
-                    <small>{pack.count} bags</small>
+                    {money(price)}
+                    <small>
+                      {pack.label}
+                      {size ? ` · ${size.label} / ${size.grams}` : ""}
+                      {pack.best ? " · Best value" : ""}
+                    </small>
                   </div>
-                  <button className="add" aria-label={`Add ${pack.count} bags of ${f.name}`} onClick={() => addBag(i)}>
+                  <button className="add" aria-label={`Add ${pack.count === 1 ? "1 bag" : `${pack.count} bags`} of ${f.name}`} onClick={() => addBag(i)}>
                     +
                   </button>
                 </div>
@@ -1053,56 +1265,87 @@ export function MartinPage() {
         </div>
       </section>
 
-      <section className="range" id="range" ref={rangeRef}>
-        <div className="glow" />
-        <h2>
-          BUILD YOUR
-          <br />
-          <em>3</em> PACK &
-          <br />
-          SAVE $1.49
-        </h2>
-        <p className="save">Mix the three roasts</p>
-        <div className="slots">
-          {slots.map((s, i) => (
-            <div className="slot" key={i} data-slot={i}>
-              {s === null ? (
-                <span className="x" aria-hidden="true">
-                  +
-                </span>
-              ) : (
-                <>
-                  <button className="x" aria-label={`Remove ${FLAVORS[s].name}`} onClick={() => clearSlot(i)}>
-                    ×
-                  </button>
-                  <img src={FLAVORS[s].front} alt={FLAVORS[s].name} loading="lazy" decoding="async" />
-                </>
-              )}
-            </div>
-          ))}
+      <section className="range" id="range" ref={rangeRef} style={{ background: FLAVORS[held].paper, color: FLAVORS[held].ink }}>
+        <p className="range-count" aria-hidden="true">{String(box.length).padStart(2, "0")}</p>
+        <header className="range-head">
+          <p>Sixteen in the case</p>
+          <h2>
+            BUILD
+            <br />
+            THE BOX
+          </h2>
+        </header>
+        <div className="range-hold">
+          <button type="button" className="range-arrow" aria-label="Previous flavor" onClick={() => setHeld((n) => (n + FLAVORS.length - 1) % FLAVORS.length)}>
+            ‹
+          </button>
+          <button
+            type="button"
+            className="range-bag"
+            disabled={box.length >= 16}
+            onClick={() => dropIntoBox(held)}
+          >
+            <span className="range-face" ref={faceRef}>
+              <img src={FLAVORS[held].front} alt="" draggable={false} data-bag-view={FLAVORS[held].model} />
+            </span>
+            <b>{FLAVORS[held].name}</b>
+            <small>{box.length >= 16 ? "The box is full" : `${money(bagPrice(held))} · tap to drop`}</small>
+          </button>
+          <button type="button" className="range-arrow" aria-label="Next flavor" onClick={() => setHeld((n) => (n + 1) % FLAVORS.length)}>
+            ›
+          </button>
         </div>
-        <div className="thumbs">
+        <div className="range-pills" role="tablist" aria-label="Flavors">
           {FLAVORS.map((f, i) => (
-            <button key={f.id} className="thumb" onClick={() => addThumb(i)}>
-              <span style={{ background: f.color }}>
-                <img src={f.front} alt="" loading="lazy" decoding="async" />
-              </span>
-              <b>{f.name}</b>
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={held === i}
+              data-on={held === i}
+              style={held === i ? { background: f.ink, color: f.paper, borderColor: f.ink } : undefined}
+              onClick={() => setHeld(i)}
+            >
+              {f.num}
             </button>
           ))}
         </div>
-        <button className="pack-buy" disabled={!full && !added} data-added={added} onClick={buyPack}>
-          {added ? (
-            "Added to cart"
-          ) : full ? (
-            <>
-              Add 3 pack · {money(PACK_PRICE)} <s>{money(PACK_WAS)}</s>
-            </>
-          ) : (
-            `Pick ${missing} more`
-          )}
-        </button>
-        <p className="fine">A full pack is $1.49 off the usual 3-bag price. Checkout continues on the Mr. Martin store.</p>
+        <div className="ship" ref={boxRef}>
+          <div className="ship-well" ref={wellRef} data-empty={box.length === 0}>
+            {box.length === 0 ? <p className="ship-empty">Drop a bag in</p> : null}
+            {box.map((slot, i) => (
+              <button
+                key={`${slot}-${i}`}
+                type="button"
+                className="ship-item"
+                onClick={() => {
+                  packed.current = Math.max(0, packed.current - 1);
+                  setBox((prev) => prev.filter((_, at) => at !== i));
+                }}
+                aria-label={`Remove ${FLAVORS[slot].name}`}
+              >
+                <span className="ship-face">
+                  <img src={FLAVORS[slot].front} alt="" data-bag-view={FLAVORS[slot].model} />
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="ship-front">
+            <div className="ship-calc">
+              <p className="bill-kicker">{box.length} of 16</p>
+              <p className="bill-names">
+                {tally.length === 0 ? "Nothing packed" : tally.map((row) => `${row.flavor.name} × ${row.count}`).join("  ·  ")}
+              </p>
+              <div className="bill-total">
+                <span>Total</span>
+                <strong>{money(boxTotal)}</strong>
+              </div>
+              <button className="pack-buy" disabled={box.length === 0 && !added} data-added={added} onClick={buyPack}>
+                {added ? "Added to cart" : box.length >= 16 ? "Box is full" : "Add this box"}
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="reels" id="reels" ref={reelsRef}>
