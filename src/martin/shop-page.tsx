@@ -10,7 +10,7 @@ export function ShopPage() {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(() => FLAVORS.map((f) => f.packs.length - 1));
-  const [oz, setOz] = useState(() => FLAVORS.map((f) => (f.id === "salted" ? 1 : 0)));
+  const [oz, setOz] = useState<number[]>(() => FLAVORS.map((f) => (f.id === "salted" ? 1 : 0)));
   const [lines, setLines] = useState<Line[]>([]);
   const hydrated = useRef(false);
 
@@ -65,8 +65,6 @@ export function ShopPage() {
           <a href="/shop" data-on="true">
             Shop
           </a>
-          <a href="/subscribe">Subscribe</a>
-          <a href="/#range">Bundle</a>
           <a href="/about">About</a>
           <a href="/contact">Contact us</a>
         </nav>
@@ -79,7 +77,7 @@ export function ShopPage() {
       </header>
       {menu ? <SiteMenu onClose={() => setMenu(false)} /> : null}
 
-      <section className="shop">
+      <section className="shop" id="main">
         <div className="shop-head">
           <h2>
             ALL
@@ -95,14 +93,14 @@ export function ShopPage() {
             const size = sizes?.[oz[index]] ?? null;
             const price = size ? sizedPrice(flavor.packs[0].price, pack.price, size.unit) : pack.price;
             return (
-              <article key={flavor.id} className="card" data-tone={flavor.tone} style={{ background: flavor.color }}>
+              <article key={flavor.id} className="card" data-tone={flavor.tone} style={{ background: flavor.paper, color: flavor.ink }}>
                 <h3>
                   <a href={`/product/${flavor.id}`}>{flavor.name}</a>
                 </h3>
                 <p className="sub">{flavor.line}</p>
                 <div className="pk">
                   <a href={`/product/${flavor.id}`}>
-                    <img src={flavor.front} alt="" data-bag-view={flavor.model} data-bag-still={flavor.id} />
+                    <img src={flavor.front} alt={`${flavor.name} bag`} data-bag-view={flavor.model} data-bag-still={flavor.id} />
                   </a>
                 </div>
                 {sizes ? (
@@ -112,6 +110,7 @@ export function ShopPage() {
                         key={item.label}
                         type="button"
                         data-on={oz[index] === si}
+                        aria-label={`${item.label} bag of ${flavor.name}`}
                         onClick={() => setOz((prev) => prev.map((v, i) => (i === index ? si : v)))}
                       >
                         {item.label}
@@ -122,7 +121,7 @@ export function ShopPage() {
                 <div className="sizes" role="group" aria-label={`${flavor.name} pack size`}>
                   {flavor.packs[0]?.count === 1 ? (
                     <div className="size-one">
-                      <button data-on={pick[index] === 0} onClick={() => setPick((prev) => prev.map((v, i) => (i === index ? 0 : v)))}>
+                      <button data-on={pick[index] === 0} aria-label={`1 bag of ${flavor.name}`} onClick={() => setPick((prev) => prev.map((v, i) => (i === index ? 0 : v)))}>
                         1
                       </button>
                     </div>
@@ -133,6 +132,7 @@ export function ShopPage() {
                         <button
                           key={item.count}
                           data-on={pick[index] === packIndex}
+                          aria-label={`${item.count} bags of ${flavor.name}`}
                           onClick={() => setPick((prev) => prev.map((v, i) => (i === index ? packIndex : v)))}
                         >
                           {item.count}
@@ -173,7 +173,7 @@ export function ShopPage() {
             {lines.length === 0 ? <p className="empty">Nothing in the bag yet.</p> : null}
             {lines.map((line) => (
               <div className="line" key={line.key}>
-                <img src={line.img} alt="" />
+                <img src={line.img} alt={`${line.name} bag`} />
                 <p>
                   {line.name} × {line.qty}
                   <br />

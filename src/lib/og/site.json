@@ -1,4 +1,6 @@
 {
   "title": "Mr. Martin",
-  "card": "custom"
+  "description": "Roasted sunflower seeds from Mr. Martin, Inc. in San Fernando, California. Salted, unsalted, jumbo, seasoned, and pumpkin seeds.",
+  "card": "custom",
+  "image": "/og.jpg"
 }

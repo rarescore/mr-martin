@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 export function BundlePage() {
   useEffect(() => {
-    window.location.replace("/#range");
+    window.location.replace("/");
   }, []);
   return null;
 }

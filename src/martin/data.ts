@@ -31,6 +31,7 @@ export type Flavor = {
   color: string;
   paper: string;
   ink: string;
+  accent: string;
   tone: "light" | "ink";
   front: string;
   back: string;
@@ -44,9 +45,10 @@ export const FLAVORS: Flavor[] = [
     id: "salted",
     name: "Salted",
     num: "01",
-    color: "#0C6EAD",
-    paper: "#F4EFE4",
-    ink: "#0C5F98",
+    color: "#F1E9D5",
+    paper: "#F1E9D5",
+    ink: "#144675",
+    accent: "#AC7419",
     tone: "light",
     front: "/bags/salted-front.webp",
     back: "/bags/salted-back.webp",
@@ -63,9 +65,10 @@ export const FLAVORS: Flavor[] = [
     id: "unsalted",
     name: "Unsalted",
     num: "02",
-    color: "#1E5C3A",
-    paper: "#E4EFE6",
-    ink: "#1B4A32",
+    color: "#E6E8D8",
+    paper: "#E6E8D8",
+    ink: "#344C39",
+    accent: "#97603B",
     tone: "light",
     front: "/bags/unsalted-front.webp",
     back: "/bags/unsalted-back.webp",
@@ -80,11 +83,12 @@ export const FLAVORS: Flavor[] = [
   },
   {
     id: "alpine",
-    name: "Alpine Salted",
+    name: "Alpine",
     num: "03",
-    color: "#FFF7E7",
-    paper: "#FFF7E7",
-    ink: "#1A2147",
+    color: "#E4E8F2",
+    paper: "#E4E8F2",
+    ink: "#242343",
+    accent: "#79518D",
     tone: "ink",
     front: "/bags/alpine-front.webp?v=4",
     back: "/bags/alpine-back.webp?v=4",
@@ -99,11 +103,12 @@ export const FLAVORS: Flavor[] = [
   },
   {
     id: "salted-jumbo",
-    name: "Salted Jumbo",
+    name: "Jumbo Salted",
     num: "04",
-    color: "#1578B0",
-    paper: "#E7F1F8",
-    ink: "#0E5278",
+    color: "#D5E8F2",
+    paper: "#D5E8F2",
+    ink: "#174B6C",
+    accent: "#A62B40",
     tone: "light",
     front: "/bags/salted-jumbo-front.webp?v=5",
     back: "/bags/salted-jumbo-back.webp?v=7",
@@ -117,12 +122,53 @@ export const FLAVORS: Flavor[] = [
     ],
   },
   {
+    id: "premium-jumbo",
+    name: "Premium Jumbo",
+    num: "05",
+    color: "#DAD2C6",
+    paper: "#DAD2C6",
+    ink: "#06473F",
+    accent: "#A8324D",
+    tone: "light",
+    front: "/bags/premium-jumbo-front.webp",
+    back: "/bags/premium-jumbo-back.webp",
+    model: "/models/bags/premium-jumbo-green-450g.glb",
+    line: "The 15.9 oz premium jumbo bag.",
+    packs: [
+      { count: 1, price: 14.99, label: "One bag", note: "15.9 oz" },
+      { count: 3, price: 39.99, label: "Three bags", note: "The desk stash" },
+      { count: 6, price: 74.99, label: "Six bags", note: "The week" },
+      { count: 12, price: 139.99, label: "The case", note: "12 bags", best: true },
+    ],
+  },
+  {
+    id: "premium-jumbo-106",
+    name: "Striped Jumbo",
+    num: "06",
+    color: "#E5D5ED",
+    paper: "#E5D5ED",
+    ink: "#192C78",
+    accent: "#E8B63D",
+    tone: "light",
+    front: "/bags/premium-jumbo-106-front.webp",
+    back: "/bags/premium-jumbo-106-back.webp",
+    model: "/models/bags/premium-jumbo-106g.glb",
+    line: "The 3.75 oz jumbo seed, salted.",
+    packs: [
+      { count: 1, price: 6.99, label: "One bag", note: "3.75 oz" },
+      { count: 3, price: 18.99, label: "Three bags", note: "A small stash" },
+      { count: 6, price: 34.99, label: "Six bags", note: "The week" },
+      { count: 12, price: 64.99, label: "The case", note: "12 bags", best: true },
+    ],
+  },
+  {
     id: "dill-pickle",
     name: "Dill Pickle",
-    num: "05",
-    color: "#7A9A16",
-    paper: "#F4F6DC",
-    ink: "#3C4F0C",
+    num: "07",
+    color: "#E7EBC1",
+    paper: "#E7EBC1",
+    ink: "#29263E",
+    accent: "#9D365B",
     tone: "ink",
     front: "/bags/dill-pickle-front.webp?v=5",
     back: "/bags/dill-pickle-back.webp?v=7",
@@ -138,10 +184,11 @@ export const FLAVORS: Flavor[] = [
   {
     id: "creamy-ranch",
     name: "Creamy Ranch",
-    num: "06",
-    color: "#0F6462",
-    paper: "#E7F3F0",
-    ink: "#0C4544",
+    num: "08",
+    color: "#D8EBE6",
+    paper: "#D8EBE6",
+    ink: "#173E40",
+    accent: "#8C602D",
     tone: "light",
     front: "/bags/creamy-ranch-front.webp?v=5",
     back: "/bags/creamy-ranch-back.webp?v=7",
@@ -157,10 +204,11 @@ export const FLAVORS: Flavor[] = [
   {
     id: "chili-pineapple",
     name: "Chili Pineapple",
-    num: "07",
-    color: "#C4161C",
-    paper: "#FFF3D4",
-    ink: "#9C1618",
+    num: "09",
+    color: "#FFE6AC",
+    paper: "#FFE6AC",
+    ink: "#951F24",
+    accent: "#28634E",
     tone: "light",
     front: "/bags/chili-pineapple-front.webp?v=5",
     back: "/bags/chili-pineapple-back.webp?v=7",
@@ -176,10 +224,11 @@ export const FLAVORS: Flavor[] = [
   {
     id: "chili-lime",
     name: "Chili Lime",
-    num: "08",
-    color: "#1B7A34",
-    paper: "#EEF6D8",
-    ink: "#145C28",
+    num: "10",
+    color: "#DDF0BE",
+    paper: "#DDF0BE",
+    ink: "#194E32",
+    accent: "#A12D91",
     tone: "light",
     front: "/bags/chili-lime-front.webp?v=5",
     back: "/bags/chili-lime-back.webp?v=7",
@@ -195,10 +244,11 @@ export const FLAVORS: Flavor[] = [
   {
     id: "alfredo-garlic",
     name: "Alfredo Garlic",
-    num: "09",
-    color: "#C49A3C",
-    paper: "#F8F1DC",
-    ink: "#6A4810",
+    num: "11",
+    color: "#F0E2CB",
+    paper: "#F0E2CB",
+    ink: "#44312B",
+    accent: "#426443",
     tone: "ink",
     front: "/bags/alfredo-garlic-front.webp?v=5",
     back: "/bags/alfredo-garlic-back.webp?v=7",
@@ -213,11 +263,12 @@ export const FLAVORS: Flavor[] = [
   },
   {
     id: "pumpkin",
-    name: "Pumpkin Seeds",
-    num: "10",
-    color: "#D04A28",
-    paper: "#FDE6D4",
-    ink: "#9A3014",
+    name: "Pumpkin",
+    num: "12",
+    color: "#F4D0AF",
+    paper: "#F4D0AF",
+    ink: "#782B23",
+    accent: "#32576C",
     tone: "light",
     front: "/bags/pumpkin-front.webp?v=5",
     back: "/bags/pumpkin-back.webp?v=5",
@@ -232,26 +283,82 @@ export const FLAVORS: Flavor[] = [
   },
 ];
 
+export type BagCall = { title: string; body: string };
+
+const CERTS: BagCall[] = [
+  { title: "Non-GMO", body: "Ingredients you can read on the bag." },
+  { title: "Kosher", body: "KSA kosher. The bag has the mark." },
+];
+
+const SEASONED_CALLS: BagCall[] = [
+  { title: "Grade 1 seeds", body: "Roasted with natural ingredients." },
+  { title: "On the shell", body: "Seasoned on the shell, packed in California." },
+  ...CERTS,
+];
+
+export const BAG_CALLS: Record<string, BagCall[]> = {
+  salted: [
+    { title: "Grade 1 striped", body: "Finished with sea salt. The kernel stays clean." },
+    { title: "Salt on the shell", body: "The salt stays outside. The seed stays the point." },
+    ...CERTS,
+  ],
+  unsalted: [
+    { title: "Nothing added", body: "Grade 1 striped seeds, roasted plain." },
+    { title: "Unsalted", body: "No salt added. Sodium is the number on the bag panel." },
+    ...CERTS,
+  ],
+  alpine: [
+    { title: "Lighter salt", body: "The same grade 1 seed, a quieter finish." },
+    { title: "California roast", body: "Roasted here. Packed here." },
+    ...CERTS,
+  ],
+  "salted-jumbo": [
+    { title: "Large striped seeds", body: "Grade 1 jumbo seeds, roasted savory." },
+    { title: "On the label", body: "Fat and cholesterol are whatever the panel prints." },
+    ...CERTS,
+  ],
+  "premium-jumbo": [
+    { title: "Premium jumbo", body: "The bigger striped seed, in the 15.9 oz bag." },
+    { title: "Roasted", body: "Roasted sunflower seeds. Salted. Packed in California." },
+    ...CERTS,
+  ],
+  "premium-jumbo-106": [
+    { title: "Premium jumbo", body: "The bigger striped seed, in the 3.75 oz bag." },
+    { title: "Salt on the shell", body: "Striped, bigger, salted. The kernel stays the point." },
+    ...CERTS,
+  ],
+  pumpkin: [
+    { title: "Pumpkin seeds", body: "Roasted and salted. A different seed." },
+    { title: "Same roast", body: "The same clean California roast." },
+    ...CERTS,
+  ],
+  "dill-pickle": SEASONED_CALLS,
+  "creamy-ranch": SEASONED_CALLS,
+  "chili-lime": SEASONED_CALLS,
+  "chili-pineapple": SEASONED_CALLS,
+  "alfredo-garlic": SEASONED_CALLS,
+};
+
 export const STEPS = [
   {
     num: "01",
-    head: "REAL SEEDS,\nFIRST",
+    head: "THE GOOD STUFF.",
     cap: "Grade 1 striped seeds.\nNothing you can't pronounce.",
   },
   {
     num: "02",
-    head: "ROASTED,\nNOT RUSHED",
+    head: "GO AHEAD.\nCRACK ONE.",
     cap: "Small batch in California.\nSea salt, or none at all.",
   },
   {
     num: "03",
-    head: "SEALED\nTO STAY FRESH",
+    head: "GOOD LUCK\nPUTTING IT DOWN.",
     cap: "Resealable bag.\nCrack them when you want.",
   },
   {
     num: "04",
     head: "",
-    cap: "Non-GMO. Keto. Kosher.\nThe bag you already picked.",
+    cap: "Non-GMO. Kosher.\nThe rest is on the bag.",
   },
 ] as const;
 
@@ -260,7 +367,6 @@ export const STEP_TURNS = [0, 180, 360, 720];
 export const AUTOPLAY_MS = 5000;
 export const PACK_WAS = 26.97;
 export const PACK_PRICE = 25.48;
-export const MYSTERY_PRICE = 32.99;
 export const ASPECT = 867 / 1400;
 
 export const SEEDS = [0, 1, 2, 3, 4].map((i) => `/bags/bits/s${i}.webp?v=2`);
@@ -315,6 +421,62 @@ export const REELS: Reel[] = [
     href: "https://www.instagram.com/mr__martin_/",
     label: "Hollywood Boulevard",
   },
+  {
+    id: "unsalted-coast",
+    src: "/reels/unsalted-coast.mp4",
+    poster: "/reels/unsalted-coast.jpg",
+    handle: "@mr__martin_",
+    href: "https://www.instagram.com/mr__martin_/",
+    label: "Unsalted, on the coast",
+  },
+  {
+    id: "unsalted-jumbo",
+    src: "/reels/unsalted-jumbo.mp4",
+    poster: "/reels/unsalted-jumbo.jpg",
+    handle: "@mr__martin_",
+    href: "https://www.instagram.com/mr__martin_/",
+    label: "Bigger unsalted bag",
+  },
+  {
+    id: "unboxing",
+    src: "/reels/unboxing.mp4",
+    poster: "/reels/unboxing.jpg",
+    handle: "@justt_ellaaaa",
+    href: "https://www.instagram.com/justt_ellaaaa/",
+    label: "Unboxing the lineup",
+  },
+  {
+    id: "occasion",
+    src: "/reels/occasion.mp4",
+    poster: "/reels/occasion.jpg",
+    handle: "@mr__martin_",
+    href: "https://www.instagram.com/mr__martin_/",
+    label: "Any occasion",
+  },
+  {
+    id: "event-box",
+    src: "/reels/event-box.mp4",
+    poster: "/reels/event-box.jpg",
+    handle: "@mr__martin_",
+    href: "https://www.instagram.com/mr__martin_/",
+    label: "Opening the box",
+  },
+  {
+    id: "ginifest",
+    src: "/reels/ginifest.mp4",
+    poster: "/reels/ginifest.jpg",
+    handle: "@ginifest",
+    href: "https://www.instagram.com/ginifest/",
+    label: "At the booth",
+  },
+  {
+    id: "lucy",
+    src: "/reels/lucy.mp4",
+    poster: "/reels/lucy.jpg",
+    handle: "@lucyelsi_personal",
+    href: "https://www.instagram.com/lucyelsi_personal/",
+    label: "With Lucy",
+  },
 ];
 
 export function money(n: number) {
@@ -324,6 +486,13 @@ export function money(n: number) {
 export function mod(n: number, m = FLAVORS.length) {
   return ((n % m) + m) % m;
 }
+
+const SEASONED_COPY = {
+  story: "Grade 1 seeds, roasted in California with natural ingredients. The seasoning sits on the shell. The crack still tastes like a sunflower.",
+  more: "Roasted first, seasoned after, then sealed. Non-GMO and KSA Kosher. Diet and sodium figures are on the bag.",
+  notes: ["Natural ingredients", "Roasted in California", "Non-GMO, Kosher"],
+  inBag: "Sunflower seeds roasted with natural ingredients and seasoning.",
+};
 
 export const PRODUCT_COPY: Record<string, { story: string; more: string; notes: string[]; inBag: string }> = {
   salted: {
@@ -356,36 +525,23 @@ export const PRODUCT_COPY: Record<string, { story: string; more: string; notes: 
     notes: ["Jumbo seed", "Sea salt", "Resealable bag"],
     inBag: "Jumbo sunflower seeds, sea salt.",
   },
-  "dill-pickle": {
-    story: "Dill, a bright pickle tang, and the jumbo seed underneath. The seasoning sits on the shell. The crack still tastes like a sunflower.",
-    more: "Not a candy coating. A short list: dill, vinegar, garlic, salt. Enough to taste like a pickle. Not enough to hide the seed.",
-    notes: ["Dill and pickle", "On the jumbo seed", "Seasoned, not drowned"],
-    inBag: "Jumbo sunflower seeds, dill, vinegar, garlic, sea salt.",
+  "premium-jumbo": {
+    story: "Premium Jumbo is the 15.9 oz bag. Bigger striped seeds, roasted and salted, in the large pouch.",
+    more: "The same idea as the smaller jumbo bag, just more of it. Resealable. Non-GMO. KSA kosher. The rest is on the panel.",
+    notes: ["15.9 oz bag", "Bigger striped seeds", "Roasted and salted"],
+    inBag: "Jumbo sunflower seeds, sea salt.",
   },
-  "creamy-ranch": {
-    story: "Garlic, onion, and herbs on the bigger seed. Creamy the way a ranch should be, without turning the bag into powder.",
-    more: "The roast happens first. The ranch goes on after, so the seed stays crisp and the herbs stay fragrant.",
-    notes: ["Garlic, onion, herbs", "Jumbo seeds", "Seasoned after the roast"],
-    inBag: "Jumbo sunflower seeds, garlic, onion, herbs, sea salt.",
+  "premium-jumbo-106": {
+    story: "Striped Jumbo is the 3.75 oz bag. Bigger striped seeds, roasted and salted, sized to finish.",
+    more: "Same jumbo seed as the large bag. A smaller pouch for a pocket or a desk.",
+    notes: ["3.75 oz bag", "Bigger striped seeds", "Roasted and salted"],
+    inBag: "Jumbo sunflower seeds, sea salt.",
   },
-  "chili-pineapple": {
-    story: "Chili heat first, pineapple after. Sweet at the edges, warm through the middle, on a seed that still cracks like a seed.",
-    more: "The pineapple is a real note, not a candy shell. The chili stays in the seasoning. The sunflower is still the loudest thing in the bag.",
-    notes: ["Chili, then pineapple", "Heat with a sweet edge", "Jumbo seeds"],
-    inBag: "Jumbo sunflower seeds, chili, pineapple, sea salt.",
-  },
-  "chili-lime": {
-    story: "Lime on the front, chili just behind it. Bright, salty, and warm, roasted so the citrus doesn't go soft in the bag.",
-    more: "A straight flavor. No sweetener doing the work. The lime is there when you crack it. The chili stays for the second chew.",
-    notes: ["Lime and chili", "No sweet coating", "Jumbo seeds"],
-    inBag: "Jumbo sunflower seeds, chili, lime, sea salt.",
-  },
-  "alfredo-garlic": {
-    story: "Roasted garlic and a warm, savory finish. The kind of flavor you taste in the shell and again in the seed.",
-    more: "Alfredo here means garlic, a little richness, and salt. Not a sauce. The bag still pours. The seeds still crack.",
-    notes: ["Roasted garlic", "Savory, not sweet", "Jumbo seeds"],
-    inBag: "Jumbo sunflower seeds, roasted garlic, sea salt.",
-  },
+  "dill-pickle": SEASONED_COPY,
+  "creamy-ranch": SEASONED_COPY,
+  "chili-pineapple": SEASONED_COPY,
+  "chili-lime": SEASONED_COPY,
+  "alfredo-garlic": SEASONED_COPY,
   pumpkin: {
     story: "Pumpkin seeds, roasted and salted. A different seed, the same idea: a clean roast, a resealable bag, nothing extra on the list.",
     more: "Flatter, greener, and richer than a sunflower. Salted so the seed stays the flavor, not the dust.",

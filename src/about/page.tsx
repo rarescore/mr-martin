@@ -1,67 +1,58 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CartIcon, SiteMenu } from "@/martin/menu";
 import { SiteFooter } from "@/site/footer";
+import { FormConsent } from "@/site/consent";
 import "../martin/page.css";
 import "../site/site.css";
 import "./page.css";
 
 const STORY =
-  "Mr. Martin starts with the row, not the flavor lab. Grade 1 striped seeds, roasted in small batches in California, with sea salt or with nothing at all. We crack a bag before it leaves. If the last seed isn't as loud as the first, it doesn't ship.";
+  "We believe good snacking should be for everyone. Made with non-GMO sunflower seeds, naturally rich in nutrients and full of flavor, Mr. Martin brings simplicity back to snacking. From road trips and game nights to family gatherings and everyday moments, there's a flavor for every taste and a reason to share.";
 
 const DIFFS = [
   {
     n: "01",
-    t: "The seed",
-    d: "Grade 1 striped sunflower seeds. If you can't picture it growing, it isn't in the bag.",
+    t: "Non-GMO",
+    d: "We start with non-GMO sunflower seeds. Simple, recognizable ingredients are at the heart of what we make.",
   },
   {
     n: "02",
-    t: "Boots in the row",
-    d: "We walk the fields we buy from. The roast starts with someone who knows which rows got the light.",
+    t: "Plant-based nutrition",
+    d: "Sunflower seeds naturally contain plant protein, fiber and unsaturated fats, making them a satisfying addition to everyday snacking.",
   },
   {
     n: "03",
-    t: "The kettle",
-    d: "Small batches in California. Hot enough to open the flavor. Never hot enough to scorch it.",
+    t: "Naturally nutritious",
+    d: "Small in size, sunflower seeds naturally contain vitamin E, magnesium and other essential nutrients.",
   },
   {
     n: "04",
-    t: "Nothing extra",
-    d: "Sea salt, alpine salt, or none at all. The list on the bag stays short on purpose.",
+    t: "Something for every taste",
+    d: "Salted, unsalted or full of flavor. Enjoy your favorite seeds your way, whether you're at home, at work or sharing with friends.",
   },
-];
-
-const GOALS = [
-  { n: "01", t: "A named field", d: "Every lot traces back to a valley we can point to." },
-  { n: "02", t: "A slower roast", d: "Flavor before speed. The kettle is watched, not rushed." },
-  { n: "03", t: "A fair bag", d: "A price that respects the grower and still feels like a snack." },
-  { n: "04", t: "The next season", d: "More acres in rotation. Fewer shortcuts between the flower and the crack." },
 ];
 
 const IMPACT = [
   {
     n: "01",
-    t: "The field",
-    img: "/about/hands.jpg",
-    alt: "A farmer's hands checking a ripe sunflower head at sunset",
-    d: "We buy Grade 1 seed from growers who rotate sunflowers with the land. If the row isn't right, it doesn't get roasted.",
-    pack: false,
+    t: "It starts with a sunflower.",
+    img: "/about/flower.webp",
+    alt: "A ripe sunflower head in warm light",
+    d: "At the center of every sunflower are hundreds of seeds, naturally containing plant protein, unsaturated fats and essential nutrients.",
   },
   {
     n: "02",
-    t: "The valley",
-    img: "/about/rows.jpg",
-    alt: "Sunflower rows along a dirt path in a California valley",
-    d: "One valley, walked, not just ordered off a sheet. The late light here is the flavor.",
-    pack: false,
+    t: "A world of flavor.",
+    img: "/about/flavor.webp",
+    alt: "Sunflower seeds with salt, dill, pickle, lime, and chili",
+    d: "From the simplicity of classic roasted seeds to bold seasonings, our varieties offer something for different tastes and everyday cravings.",
   },
   {
     n: "03",
-    t: "The bag",
-    img: "/bags/jumbo-front.webp",
-    alt: "Mr. Martin Premium Jumbo bag of salted roasted sunflower seeds",
-    d: "Filled after the roast, sealed while it's still fragrant, resealable so the last seed cracks like the first.",
-    pack: true,
+    t: "Good things are worth sharing.",
+    img: "/about/share.webp",
+    alt: "People sharing sunflower seeds at a table with Mr. Martin bags",
+    d: "Around the table, on the road or watching your favorite game. Sunflower seeds have a way of making ordinary moments more enjoyable.",
   },
 ];
 
@@ -148,6 +139,7 @@ export function AboutPage() {
     let lastTone = "";
     let lastTab: (typeof TABS)[number][0] | "" = "";
     let lastDiff = -1;
+    let seekAt = 0;
 
     const update = () => {
       frame = 0;
@@ -202,22 +194,22 @@ export function AboutPage() {
         const rect = growRef.current.getBoundingClientRect();
         if (rect.top <= 36 && rect.bottom >= 36) nextTone = scaleX > 0.5 ? "ink" : "light";
         const vid = videoRef.current;
-        if (vid) {
-          const near = rect.top < window.innerHeight * 1.35;
-          if (near && !vid.getAttribute("src")) {
-            vid.preload = "auto";
-            vid.src = "/about/seeds.mp4";
-            vid.load();
-          }
-          if (Number.isFinite(vid.duration) && vid.duration > 0) {
-            const vp = reduce ? 1 : clamp(p / 0.92, 0, 1);
-            const target = Math.min(vid.duration - 0.04, vp * vid.duration);
-            if (Math.abs(vid.currentTime - target) > 0.03) {
-              try {
-                vid.currentTime = target;
-              } catch {
-                /* seeking can throw before metadata */
-              }
+        if (vid && Number.isFinite(vid.duration) && vid.duration > 0) {
+          const dropStart = 0.18;
+          const dropEnd = 0.72;
+          const fall = 0.4;
+          let vt = 0;
+          if (open <= dropStart) vt = 0;
+          else if (open < dropEnd) vt = ((open - dropStart) / (dropEnd - dropStart)) * fall;
+          else vt = fall + ((open - dropEnd) / (1 - dropEnd)) * 0.5;
+          const target = Math.min(vid.duration - 0.05, vt * vid.duration);
+          const nowMs = performance.now();
+          if (nowMs - seekAt > 90 && Math.abs(vid.currentTime - target) > 0.045) {
+            seekAt = nowMs;
+            try {
+              vid.currentTime = target;
+            } catch {
+              /* seeking can throw before metadata */
             }
           }
         }
@@ -258,9 +250,14 @@ export function AboutPage() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const email = String(new FormData(event.currentTarget).get("email") || "").trim();
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") || "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Enter a real email.");
+      return;
+    }
+    if (!data.get("consent")) {
+      setError("Check the box so we can write you.");
       return;
     }
     setError("");
@@ -287,7 +284,6 @@ export function AboutPage() {
           <a href="/">Home</a>
           <a href="/journal">Articles</a>
           <a href="/shop">Shop</a>
-          <a href="/#range">Bundle</a>
           <a href="/about" data-on="true">
             About
           </a>
@@ -304,7 +300,7 @@ export function AboutPage() {
       </header>
       {menu ? <SiteMenu onClose={closeMenu} /> : null}
 
-      <section className="ab-hero" data-nav="light">
+      <section className="ab-hero" id="main" data-nav="light">
         <video
           ref={heroVid}
           autoPlay
@@ -318,7 +314,6 @@ export function AboutPage() {
         <div className="ab-hero-copy">
           <p className="ab-kicker">Mr. Martin</p>
           <h1>Grown where the light stays late.</h1>
-          <p className="sub">From one California valley to the crack in your hand.</p>
         </div>
       </section>
 
@@ -341,7 +336,7 @@ export function AboutPage() {
         <div className="ab-sticky">
           <div className="ab-diff-lead">
             <p className="ab-kicker">What makes us different</p>
-            <h2>Four things we don't negotiate.</h2>
+            <h2>Simple seeds. Everyday flavor.</h2>
             <div className="ab-rail" aria-hidden="true">
               <i ref={diffRail} />
             </div>
@@ -367,16 +362,7 @@ export function AboutPage() {
       <section id="mission">
         <div className="ab-mission-hero" data-nav="light">
           <p className="ab-kicker">Our mission</p>
-          <h2>To roast an honest seed — and leave the row better than we found it.</h2>
-        </div>
-        <div className="ab-goals" data-nav="ink">
-          {GOALS.map((goal) => (
-            <article key={goal.n} className="ab-goal">
-              <span className="num">{goal.n}</span>
-              <h3>{goal.t}</h3>
-              <p>{goal.d}</p>
-            </article>
-          ))}
+          <h2>To make naturally nutritious food enjoyable, accessible and worth sharing.</h2>
         </div>
       </section>
 
@@ -384,9 +370,9 @@ export function AboutPage() {
         <div className="ab-impact" data-nav="ink">
           <div className="ab-impact-intro">
             <p className="ab-kicker">Our impact</p>
-            <h2>From the flower to the pantry.</h2>
+            <h2>Grown by nature. Made to be enjoyed.</h2>
             <p>
-              Every bag is a short chain: a field we can name, a kettle we watch, and a seal that keeps the crack.
+              From a familiar flower comes a remarkably versatile snack. Naturally nutritious, full of flavor and enjoyed across generations.
             </p>
           </div>
           <div>
@@ -395,7 +381,7 @@ export function AboutPage() {
                 <span className="num">{item.n}</span>
                 <h3>{item.t}</h3>
                 <p>{item.d}</p>
-                <img className={item.pack ? "is-pack" : undefined} src={item.img} alt={item.alt} loading="lazy" decoding="async" />
+                <img src={item.img} alt={item.alt} loading="lazy" decoding="async" />
               </article>
             ))}
           </div>
@@ -409,8 +395,9 @@ export function AboutPage() {
             className="ab-shot"
             muted
             playsInline
-            preload="none"
+            preload="auto"
             poster="/about/seeds-poster.jpg"
+            src="/about/seeds.mp4"
           />
           <div className="ab-shot-shade" />
           <div className="ab-white" ref={whiteRef} />
@@ -433,6 +420,9 @@ export function AboutPage() {
                 </label>
                 <input id="about-email" name="email" type="email" placeholder="Email address" autoComplete="email" />
                 <button type="submit">Subscribe</button>
+                <FormConsent id="about-consent">
+                  Email me when a roast is worth opening. Only this email address.
+                </FormConsent>
               </form>
             )}
             {error ? <p className="ab-form-error">{error}</p> : null}

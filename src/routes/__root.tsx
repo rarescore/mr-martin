@@ -2,45 +2,42 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { PageWipe } from "@/components/page-wipe";
+import { ConsentBanner } from "@/site/consent";
+import { NotFoundPage } from "@/site/not-found";
 import appCss from "../styles.css?url";
-
-const APP_NAME = "Mr. Martin";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: APP_NAME },
-      { name: "description", content: "Salted, unsalted, and alpine salted sunflower seeds. Freshly roasted in California." },
-      { name: "theme-color", content: "#1e5278" },
+      { name: "theme-color", content: "#1A2147" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&display=swap",
-      },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
+  notFoundComponent: NotFoundPage,
   component: () => (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         <PreviewHostBridge />
+        <PageWipe />
         <AuthProvider>
-          <PageWipe />
           <div id="app-shell">
             <Outlet />
           </div>
         </AuthProvider>
+        <ConsentBanner />
         <Scripts />
       </body>
     </html>

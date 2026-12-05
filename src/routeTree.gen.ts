@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BundleRouteImport } from './routes/bundle'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DoNotSellRouteImport } from './routes/do-not-sell'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as JournalRouteImport } from './routes/journal'
@@ -21,15 +23,18 @@ import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as ShopRouteImport } from './routes/shop'
-import { Route as SubscribeRouteImport } from './routes/subscribe'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as TrackRouteImport } from './routes/track'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -45,6 +50,11 @@ const BundleRoute = BundleRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DoNotSellRoute = DoNotSellRouteImport.update({
@@ -87,19 +97,9 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SubscribeRoute = SubscribeRouteImport.update({
-  id: '/subscribe',
-  path: '/subscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrackRoute = TrackRouteImport.update({
-  id: '/track',
-  path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
@@ -115,9 +115,11 @@ const ProductIdRoute = ProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/bundle': typeof BundleRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/do-not-sell': typeof DoNotSellRoute
   '/faqs': typeof FaqsRoute
   '/journal': typeof JournalRoute
@@ -126,17 +128,17 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
-  '/subscribe': typeof SubscribeRoute
   '/terms': typeof TermsRoute
-  '/track': typeof TrackRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/bundle': typeof BundleRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/do-not-sell': typeof DoNotSellRoute
   '/faqs': typeof FaqsRoute
   '/journal': typeof JournalRoute
@@ -145,18 +147,18 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
-  '/subscribe': typeof SubscribeRoute
   '/terms': typeof TermsRoute
-  '/track': typeof TrackRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/bundle': typeof BundleRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/do-not-sell': typeof DoNotSellRoute
   '/faqs': typeof FaqsRoute
   '/journal': typeof JournalRoute
@@ -165,9 +167,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
-  '/subscribe': typeof SubscribeRoute
   '/terms': typeof TermsRoute
-  '/track': typeof TrackRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/product/$id': typeof ProductIdRoute
 }
@@ -175,9 +175,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/about'
     | '/bundle'
     | '/contact'
+    | '/cookies'
     | '/do-not-sell'
     | '/faqs'
     | '/journal'
@@ -186,17 +188,17 @@ export interface FileRouteTypes {
     | '/search'
     | '/shipping'
     | '/shop'
-    | '/subscribe'
     | '/terms'
-    | '/track'
     | '/articles/$slug'
     | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/about'
     | '/bundle'
     | '/contact'
+    | '/cookies'
     | '/do-not-sell'
     | '/faqs'
     | '/journal'
@@ -205,17 +207,17 @@ export interface FileRouteTypes {
     | '/search'
     | '/shipping'
     | '/shop'
-    | '/subscribe'
     | '/terms'
-    | '/track'
     | '/articles/$slug'
     | '/product/$id'
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/about'
     | '/bundle'
     | '/contact'
+    | '/cookies'
     | '/do-not-sell'
     | '/faqs'
     | '/journal'
@@ -224,18 +226,18 @@ export interface FileRouteTypes {
     | '/search'
     | '/shipping'
     | '/shop'
-    | '/subscribe'
     | '/terms'
-    | '/track'
     | '/articles/$slug'
     | '/product/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AboutRoute: typeof AboutRoute
   BundleRoute: typeof BundleRoute
   ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
   DoNotSellRoute: typeof DoNotSellRoute
   FaqsRoute: typeof FaqsRoute
   JournalRoute: typeof JournalRoute
@@ -244,9 +246,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   ShippingRoute: typeof ShippingRoute
   ShopRoute: typeof ShopRoute
-  SubscribeRoute: typeof SubscribeRoute
   TermsRoute: typeof TermsRoute
-  TrackRoute: typeof TrackRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   ProductIdRoute: typeof ProductIdRoute
 }
@@ -258,6 +258,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -279,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/do-not-sell': {
@@ -337,25 +351,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/subscribe': {
-      id: '/subscribe'
-      path: '/subscribe'
-      fullPath: '/subscribe'
-      preLoaderRoute: typeof SubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/terms': {
       id: '/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/track': {
-      id: '/track'
-      path: '/track'
-      fullPath: '/track'
-      preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/articles/$slug': {
@@ -377,9 +377,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AboutRoute: AboutRoute,
   BundleRoute: BundleRoute,
   ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
   DoNotSellRoute: DoNotSellRoute,
   FaqsRoute: FaqsRoute,
   JournalRoute: JournalRoute,
@@ -388,9 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   ShippingRoute: ShippingRoute,
   ShopRoute: ShopRoute,
-  SubscribeRoute: SubscribeRoute,
   TermsRoute: TermsRoute,
-  TrackRoute: TrackRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   ProductIdRoute: ProductIdRoute,
 }

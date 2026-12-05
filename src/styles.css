@@ -6,7 +6,8 @@
   --color-ink: #1A2147;
   --color-cream: #FFF7E7;
   --color-paper: #FFFBF3;
-  --color-brand: #b4232a;
+  --color-accent: #C47E12;
+  --color-brand: #C47E12;
   --color-dark: #1A2147;
   --color-salted: #1e5278;
   --color-unsalted: #8d5e2a;
@@ -39,5 +40,120 @@
 
   :where(.count, .in-head, .menu-links a, .trade-copy h2, .shop h2, .reviews h2, .range h2, .ab-hero h1) {
     font-variation-settings: "SOFT" 70, "WONK" 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 80;
+  transform: translateY(-140%);
+  background: #1a2147;
+  color: #fff7e7;
+  padding: 10px 14px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.consent {
+  position: fixed;
+  z-index: 70;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 18px;
+  align-items: end;
+  justify-content: space-between;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  background: #1a2147;
+  color: #fff7e7;
+  box-shadow: 0 12px 40px rgba(12, 18, 32, 0.28);
+}
+
+.consent p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.consent p + p {
+  margin-top: 6px;
+}
+
+.consent a {
+  color: inherit;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.consent button,
+.cookie-settings {
+  min-height: 44px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.consent-yes {
+  background: #fff7e7;
+  color: #1a2147;
+  border-color: #fff7e7;
+}
+
+.consent-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+}
+
+.consent-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: currentColor;
+}
+
+.consent-check a,
+.consent-check label {
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .consent {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

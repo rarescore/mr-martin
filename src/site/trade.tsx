@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-
-const SEED_SRC = [0, 1, 2, 3, 4].map((i) => `/bags/bits/s${i}.webp`);
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 function SplitLine({ text }: { text: string }) {
   return (
@@ -17,43 +15,6 @@ function SplitLine({ text }: { text: string }) {
         ),
       )}
     </span>
-  );
-}
-
-function SeedField() {
-  const bits = Array.from({ length: 18 }, (_, i) => {
-    const dur = 6.5 + (i % 7) * 1.15;
-    return {
-      i,
-      left: `${3 + ((i * 41) % 94)}%`,
-      size: 26 + (i % 5) * 9,
-      dur,
-      delay: -((i * 0.83) % dur),
-      drift: `${(i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 14)}px`,
-      spin: `${120 + (i % 6) * 48}deg`,
-      src: SEED_SRC[i % SEED_SRC.length],
-    };
-  });
-  return (
-    <div className="seed-field" aria-hidden="true">
-      {bits.map((bit) => (
-        <i
-          key={bit.i}
-          style={
-            {
-              left: bit.left,
-              width: bit.size,
-              height: bit.size * 0.68,
-              backgroundImage: `url(${bit.src})`,
-              animationDuration: `${bit.dur}s`,
-              animationDelay: `${bit.delay}s`,
-              "--drift": bit.drift,
-              "--spin": bit.spin,
-            } as CSSProperties
-          }
-        />
-      ))}
-    </div>
   );
 }
 
@@ -164,7 +125,6 @@ export function TradeSection() {
           poster="/about/seeds-poster.jpg"
           src={ready ? "/about/seeds.mp4" : undefined}
         />
-        <SeedField />
         <div className="trade-shade" />
         <div className="trade-white" ref={white} />
         <div className="trade-copy" ref={copy}>
@@ -176,23 +136,24 @@ export function TradeSection() {
           </p>
           <h2>
             <SplitLine text="LET'S STOCK" />
-            <br />
             <SplitLine text="TOGETHER" />
           </h2>
-          <p className="trade-lede">Tell us the counter, the city, and which bags you want on the shelf.</p>
           {sent ? (
             <p className="trade-thanks">Received. We'll write about the bags, the packs, and the route.</p>
           ) : (
             <form onSubmit={onSubmit}>
-              <input name="business" placeholder="Business name" aria-label="Business name" required />
-              <input name="name" placeholder="Your name" aria-label="Your name" autoComplete="name" />
-              <input name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" required />
-              <input name="city" placeholder="City" aria-label="City" />
+              <input name="business" placeholder="Business name" aria-label="Business name" required suppressHydrationWarning />
+              <input name="name" placeholder="Your name" aria-label="Your name" autoComplete="name" suppressHydrationWarning />
+              <input name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" required suppressHydrationWarning />
+              <input name="phone" type="tel" placeholder="Phone number" aria-label="Phone number" autoComplete="tel" suppressHydrationWarning />
+              <input name="address" placeholder="Business address" aria-label="Business address" autoComplete="street-address" suppressHydrationWarning />
+              <input name="city" placeholder="City" aria-label="City" suppressHydrationWarning />
               <select name="role" aria-label="I am a" defaultValue="store">
                 <option value="store">A store</option>
                 <option value="distributor">A distributor</option>
               </select>
-              <textarea name="note" rows={2} placeholder="What do you want to carry?" aria-label="What do you want to carry?" />
+              <input name="units" placeholder="Approximate units" aria-label="Approximate units" inputMode="numeric" suppressHydrationWarning />
+              <textarea name="note" rows={3} placeholder="Tell us some more details" aria-label="Tell us some more details" suppressHydrationWarning />
               {error ? <p className="trade-error">{error}</p> : null}
               <button type="submit">Send</button>
             </form>

@@ -1,15 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AboutPage } from "@/about/page";
+import { pageMeta } from "@/site/meta";
+
+const description = "Mr. Martin, Inc. Non-GMO sunflower seeds, roasted and packed in San Fernando, California.";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Mr. Martin" },
-      {
-        name: "description",
-        content: "The field, the roast, and the crack. Mr. Martin sunflower seeds, grown and roasted in California.",
-      },
-    ],
-  }),
+  head: () =>
+    pageMeta("About", description, "/og.jpg", {
+      path: "/about",
+      jsonLd: { "@type": "AboutPage", name: "About Mr. Martin", description },
+    }),
   component: AboutPage,
 });

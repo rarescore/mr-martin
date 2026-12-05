@@ -1,15 +1,15 @@
 export const JOURNAL = [
   {
     date: "January 14, 2023",
-    title: "Seed Your Way to Health",
+    title: "A note on the roast",
     href: "https://mrmartin.com/blogs/news/seed-your-way-to-health-mr-martins-sunflower-seeds-the-tasty-and-nutritious-snack-option",
-    body: "Mr. Martin's sunflower seeds are a tasty and healthy snack for any age. Set next to other bags, the difference is the roast and the seed: low sodium, kosher, and non-GMO. Sunflower seeds bring protein and healthy fats, the kind of snack that actually holds you. The bags are on the site, and also on Amazon and Walmart.",
+    body: "An older post about the bags. Low sodium, kosher, and non-GMO are label facts, not a treatment. Protein and fat are printed on the bag. This is not medical advice.",
   },
   {
     date: "January 12, 2023",
-    title: "Get Your Daily Dose of Nutrients From This Healthy Snack",
+    title: "What the bag actually lists",
     href: "https://mrmartin.com/blogs/news/get-your-daily-dose-of-nutrients",
-    body: "Mr. Martin's sunflower seeds are one of the snacks people keep reaching for. They satisfy, and they are non-GMO and kosher, which matters if you are watching what goes in the bag. A handful is an easy way to add something real to the day.",
+    body: "People keep these because of the roast. Non-GMO and kosher are on the label. Read that panel for the numbers. Not medical advice.",
   },
 ];
 
@@ -48,69 +48,8 @@ export const FAQS: { q: string; a: string }[] = [
   },
 ];
 
-export const REVIEWS = [
-  {
-    name: "Michael S.",
-    stars: 5,
-    where: "Amazon",
-    flavor: "Unsalted",
-    quote: "High quality, whole food. Delicious taste and nutritious.",
-  },
-  {
-    name: "Mommabear",
-    stars: 5,
-    where: "Amazon",
-    flavor: "Salted",
-    quote:
-      "These are by far the best sunflower seeds available. I have tried just about every brand. Even the ones that claim to be jumbo are about half the size.",
-  },
-  {
-    name: "Marie",
-    stars: 5,
-    where: "Walmart",
-    flavor: "Salted",
-    quote: "The most delicious sunflower seeds I've ever eaten. Slightly salted, so you can eat as much as you desire.",
-  },
-  {
-    name: "Eric B.",
-    stars: 5,
-    where: "Amazon",
-    flavor: "Salted",
-    quote: "The flavor and crunch are amazing. Roasted just right, with just the right amount of salt. Not too much, not too little.",
-  },
-  {
-    name: "Priya",
-    stars: 4,
-    where: "Walmart",
-    flavor: "Alpine Salted",
-    quote: "Bought the alpine on a whim. Less salt, same big seed. I'll reorder the 12.",
-  },
-  {
-    name: "Dana P.",
-    stars: 5,
-    where: "Amazon",
-    flavor: "Alpine Salted",
-    quote: "Lighter salt than the regular bag, and the seeds are still huge. This is the one I keep in the car.",
-  },
-  {
-    name: "Chris",
-    stars: 5,
-    where: "Walmart",
-    flavor: "Unsalted",
-    quote: "Finally an unsalted bag that isn't bland. Fresh roast, big seeds, and the zipper actually seals.",
-  },
-  {
-    name: "Luis R.",
-    stars: 5,
-    where: "Amazon",
-    flavor: "Salted",
-    quote: "Crack, salt, done. I go through a bag during a game. They stay crunchy to the bottom.",
-  },
-];
-
 export const SOCIAL = [
-  { name: "Instagram", href: "https://www.instagram.com/mr.martin_seeds" },
+  { name: "Instagram", href: "https://www.instagram.com/mr__martin_/?hl=en" },
   { name: "Facebook", href: "https://www.facebook.com/mrmartinseeds" },
-  { name: "Twitter", href: "https://twitter.com/MrMartinSeeds" },
-  { name: "TikTok", href: "https://www.tiktok.com/@mr__martin_" },
+  { name: "TikTok", href: "https://www.tiktok.com/@mr.martin_seeds" },
 ];

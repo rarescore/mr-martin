@@ -77,3 +77,42 @@ export const TERMS: string[] = [
   "SECTION 18 - GOVERNING LAW These Terms of Service and any separate agreements whereby we provide you Services shall be governed by and construed in accordance with the laws of United States.",
   "SECTION 19 - CHANGES TO TERMS OF SERVICE You can review the most current version of the Terms of Service at any time at this page. We reserve the right, at our sole discretion, to update, change or replace any part of these Terms of Service by posting updates and changes to our website. It is your responsibility to check our website periodically for changes. Your continued use of or access to our website or the Service following the posting of any changes to these Terms of Service constitutes acceptance of those changes.",
 ];
+
+export const SITE_PRIVACY: string[] = [
+  "This marketing site is run by Mr. Martin, Inc., 622 Glenoaks Blvd, San Fernando, CA 91340. Phone (818) 361-9999. Email info@mrmartin.com. An order is completed on the Shopify store at mrmartin.com, not on these pages.",
+  "On this marketing site we do not run Google Analytics, advertising pixels, or third-party video players. The films you see here are files we host. Social icons and the Store link leave this site. Those companies set their own cookies after you arrive.",
+  "The only preference saved on these pages is your cookie choice, kept in this browser under the name mm-consent. It is not sold and it is not sent to an ad network.",
+  "If you allow optional cookies, we load the Fraunces typeface from Google Fonts. That request includes your IP address and is covered by Google’s privacy policy at https://policies.google.com/privacy. If you choose necessary only, we do not contact Google Fonts. Details are on the Cookie Policy.",
+  "Forms ask only for the fields you can see: an email for the list, a name and message to write us, or the wholesale fields on the trade form. Nothing is accepted until you check the consent box. We do not add hidden fields.",
+  "We do not sell personal information. If you are in California, use Do not sell my personal information, or write info@mrmartin.com with that subject.",
+  "The store policy below is the text published for Shopify checkout. Where it says the site uses Google Analytics, that describes the store, not these marketing pages.",
+];
+
+export const SITE_TERMS: string[] = [
+  "California. Mr. Martin, Inc. is a California company. For these marketing pages, the laws of the State of California govern, without regard to conflict-of-law rules. A purchase completed on the Shopify store follows the terms you accept at that checkout.",
+  "Not advice. Nothing on this site is medical, nutrition, or dietary advice. Sodium, ingredients, and any diet wording are whatever is printed on the bag you buy.",
+  "Images. Bag artwork, product photographs, and the Mr. Martin name on this site belong to Mr. Martin, Inc. Do not copy them onto someone else’s goods.",
+  "Other sites. Instagram, Facebook, TikTok, and the Shopify store are separate. Their terms apply once you leave.",
+];
+
+export const SITE_REFUND: string[] = [
+  "Food can spoil. The return rules above, including the note on perishable goods, are the ones that apply. Write info@mrmartin.com to start a return. Do not send a bag back before we accept it.",
+  "The refund itself is issued on the Shopify store where the order was paid, not from this marketing cart.",
+];
+
+export const COOKIES: string[] = [
+  "This policy is for the marketing pages you are on now. Checkout is a different site: the Shopify store at mrmartin.com.",
+  "Necessary",
+  "We store one preference in this browser, named mm-consent. It remembers whether you allowed the optional typeface. It is not an advertising cookie and we do not sell it. The site works if you refuse everything else.",
+  "We do not set analytics cookies on these pages. There is no Google Analytics tag, no advertising pixel, and no third-party video embed here.",
+  "Optional",
+  "If you choose Allow fonts, the browser requests the Fraunces typeface from fonts.googleapis.com and fonts.gstatic.com. Google receives your IP address with that request. Google’s policy is at https://policies.google.com/privacy. If you choose Necessary only, that request is not made.",
+  "Other companies",
+  "Instagram, Facebook, and TikTok are outbound links. They are not embedded players. Their cookies start only after you open them.",
+  "Shopify hosts the store that takes payment, shipping, and the refund. Shopify’s privacy policy is at https://www.shopify.com/legal/privacy. The Privacy Policy on this site includes the store’s own text. Where that text mentions Google Analytics, it is about the store, not this marketing site.",
+  "Change your mind",
+  "Use Cookie settings in the footer. That clears mm-consent and shows the choice again. You can also clear this site’s data in your browser. A typeface already downloaded stays until you reload.",
+  "California",
+  "We do not sell or share personal information for cross-context advertising on these pages. The Do not sell page tells you how to write us.",
+];
+

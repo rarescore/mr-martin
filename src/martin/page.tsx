@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ASPECT,
   AUTOPLAY_MS,
+  BAG_CALLS,
   FLAVORS,
   REELS,
   SEEDS,
@@ -11,13 +12,13 @@ import {
   mod,
   sizedPrice,
   bagSizes,
-  type Reel,
 } from "./data";
 import { SiteMenu, CartIcon } from "./menu";
-import { REVIEWS } from "@/site/copy";
 import { SiteFooter } from "@/site/footer";
 import { TradeSection } from "@/site/trade";
 import "@/site/site.css";
+import { SHELF_REVIEWS } from "./product-social";
+import { ReelCylinder } from "./reel-cylinder";
 import "./page.css";
 
 let bagTick = () => {};
@@ -71,158 +72,6 @@ function wrapK(delta: number, n = FLAVORS.length) {
   return k;
 }
 
-const reelStops = new Set<() => void>();
-
-function ReelCard({ reel }: { reel: Reel }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const articleRef = useRef<HTMLElement>(null);
-  const pointer = useRef<"mouse" | "touch" | "pen" | "key">("key");
-  const reduceRef = useRef(false);
-  const [playing, setPlaying] = useState(false);
-  const [armed, setArmed] = useState(false);
-  const stopSelf = useRef<() => void>(() => {});
-  const pauseRef = useRef<(reset: boolean) => void>(() => {});
-  const playGen = useRef(0);
-
-  pauseRef.current = (reset: boolean) => {
-    playGen.current += 1;
-    const video = videoRef.current;
-    if (!video) return;
-    video.pause();
-    if (reset) {
-      try {
-        video.currentTime = 0;
-      } catch {
-        /* not seekable yet */
-      }
-    }
-    setPlaying(false);
-    reelStops.delete(stopSelf.current);
-  };
-
-  useEffect(() => {
-    reduceRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stop = () => pauseRef.current(true);
-    stopSelf.current = stop;
-    const el = articleRef.current;
-    if (!el) return () => reelStops.delete(stop);
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setArmed(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "280px" },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      reelStops.delete(stop);
-    };
-  }, []);
-
-  const playFrom = (reset: boolean) => {
-    const video = videoRef.current;
-    if (!video) return;
-    const gen = ++playGen.current;
-    if (!video.getAttribute("src")) {
-      video.preload = "auto";
-      video.src = reel.src;
-      setArmed(true);
-    }
-    reelStops.forEach((fn) => {
-      if (fn !== stopSelf.current) fn();
-    });
-    reelStops.add(stopSelf.current);
-    video.muted = true;
-    const start = () => {
-      if (playGen.current !== gen) return;
-      if (reset) {
-        try {
-          video.currentTime = 0;
-        } catch {
-          /* not seekable yet */
-        }
-      }
-      if (!video.paused) {
-        setPlaying(true);
-        return;
-      }
-      void video.play().then(() => {
-        if (playGen.current === gen && !video.paused) setPlaying(true);
-      }).catch(() => {
-        if (playGen.current === gen) setPlaying(false);
-      });
-    };
-    if (video.readyState >= 2) start();
-    else {
-      video.addEventListener("canplay", start, { once: true });
-      void video.play().catch(() => {});
-    }
-  };
-
-  return (
-    <article
-      className="reel"
-      data-playing={playing}
-      ref={articleRef}
-      onMouseEnter={() => {
-        if (!reduceRef.current) playFrom(true);
-      }}
-      onMouseLeave={() => {
-        if (!reduceRef.current) pauseRef.current(true);
-      }}
-    >
-      <video
-        ref={videoRef}
-        src={armed ? reel.src : undefined}
-        poster={reel.poster}
-        muted
-        playsInline
-        loop
-        preload="none"
-      />
-      <button
-        type="button"
-        className="reel-hit"
-        aria-label={playing ? `Pause ${reel.label}` : `Play ${reel.label}`}
-        onPointerDown={(event) => {
-          if (event.pointerType === "mouse" || event.pointerType === "touch" || event.pointerType === "pen") {
-            pointer.current = event.pointerType;
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") pointer.current = "key";
-        }}
-        onClick={() => {
-          const video = videoRef.current;
-          if (!video) return;
-          const mouse = pointer.current === "mouse" && !reduceRef.current;
-          if (mouse) {
-            if (video.paused) playFrom(true);
-            return;
-          }
-          if (video.paused) playFrom(false);
-          else pauseRef.current(false);
-        }}
-      >
-        <span className="reel-play" aria-hidden="true" />
-      </button>
-      <div className="reel-meta">
-        <span>{reel.handle}</span>
-        <a href={reel.href} target="_blank" rel="noreferrer" aria-label={`${reel.handle} on Instagram`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
-          </svg>
-        </a>
-      </div>
-    </article>
-  );
-}
-
 export function MartinPage() {
   const [shown, setShown] = useState(0);
   const [step, setStep] = useState(0);
@@ -230,25 +79,17 @@ export function MartinPage() {
   const [nav, setNav] = useState("flavors");
   const [tone, setTone] = useState<"light" | "ink">("light");
   const [pick, setPick] = useState(() => FLAVORS.map((f) => f.packs.length - 1));
-  const [oz, setOz] = useState(() => FLAVORS.map((f) => (f.id === "salted" ? 1 : 0)));
+  const [oz, setOz] = useState<number[]>(() => FLAVORS.map((f) => (f.id === "salted" ? 1 : 0)));
   const [lines, setLines] = useState<Line[]>([]);
   const cartHydrated = useRef(false);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [box, setBox] = useState<number[]>([]);
-  const [held, setHeld] = useState(0);
-  const [added, setAdded] = useState(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const insideRef = useRef<HTMLElement>(null);
   const shopRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
-  const rangeRef = useRef<HTMLElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
-  const faceRef = useRef<HTMLSpanElement>(null);
-  const wellRef = useRef<HTMLDivElement>(null);
-  const packed = useRef(0);
   const reelsRef = useRef<HTMLElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
   const arcRef = useRef<HTMLDivElement>(null);
@@ -257,6 +98,7 @@ export function MartinPage() {
   const inBarRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const markRef = useRef<HTMLDivElement>(null);
   const cartRef = useRef<HTMLButtonElement>(null);
   const bagRefs = useRef<(HTMLElement | null)[]>([]);
   const innerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -272,7 +114,6 @@ export function MartinPage() {
 
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const flavor = FLAVORS[shown];
-  const head = step === 3 ? flavor.name.replace(" ", "\n") : STEPS[step].head;
 
   useEffect(() => {
     autoRef.current = auto;
@@ -282,11 +123,12 @@ export function MartinPage() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) setAuto(false);
 
-    let pos = reduce ? 0 : -1.35;
+    let pos = 0;
     let target = 0;
-    let anim: Anim | null = reduce
+    let anim: Anim | null = null;
+    let shelfAnim: { start: number; delay: number; dur: number } | null = reduce
       ? null
-      : { from: -1.35, to: 0, start: performance.now(), dur: 1500 };
+      : { start: performance.now(), delay: 720, dur: 980 };
     let settledAt = performance.now();
     let dragging = false;
     let moved = false;
@@ -310,19 +152,19 @@ export function MartinPage() {
     const hero = heroRef.current;
     const inside = insideRef.current;
     const shop = shopRef.current;
-    const range = rangeRef.current;
     const reels = reelsRef.current;
     const revealEl = revealRef.current;
     const arc = arcRef.current;
     const controls = controlsRef.current;
     const front = inFrontRef.current;
-    if (!page || !hero || !inside || !shop || !range || !revealEl || !arc || !controls || !front) {
+    if (!page || !hero || !inside || !shop || !revealEl || !arc || !controls || !front) {
       return;
     }
 
     page.style.setProperty("--flav", FLAVORS[0].color);
     page.style.setProperty("--paper", FLAVORS[0].paper);
     page.style.setProperty("--ink", FLAVORS[0].ink);
+    page.style.setProperty("--accent", FLAVORS[0].accent);
 
     function publish(index: number) {
       const i = mod(Math.round(index));
@@ -335,6 +177,7 @@ export function MartinPage() {
         page!.style.setProperty("--flav", next.color);
         page!.style.setProperty("--paper", next.paper);
         page!.style.setProperty("--ink", next.ink);
+        page!.style.setProperty("--accent", next.accent);
         return;
       }
       reveal = { color: next.paper, ink: next.ink, start: performance.now(), dur: 420 };
@@ -342,6 +185,7 @@ export function MartinPage() {
       page!.style.setProperty("--flav", prev.color);
       page!.style.setProperty("--paper", prev.paper);
       page!.style.setProperty("--ink", prev.ink);
+      page!.style.setProperty("--accent", next.accent);
     }
 
     function goTo(n: number) {
@@ -360,7 +204,6 @@ export function MartinPage() {
           dur: 650 + Math.max(0, dist - 1) * 160,
         };
       }
-      publish(n);
     }
     goToRef.current = (n: number) => {
       settledAt = performance.now() + AUTOPLAY_MS;
@@ -453,12 +296,40 @@ export function MartinPage() {
       goTo(target + (e.key === "ArrowRight" ? 1 : -1));
     }
     window.addEventListener("keydown", onKey);
+    let followCards = false;
+    const onCardsScroll = () => {
+      const scroller = cardsRef.current;
+      if (!followCards || !scroller) return;
+      const mid = scroller.scrollLeft + scroller.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const center = card.offsetLeft + card.offsetWidth / 2;
+        const dist = Math.abs(center - mid);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      });
+      pos = best;
+      target = best;
+      anim = null;
+      publish(best);
+    };
     const onCardsDown = (e: PointerEvent) => {
-      if (cardsRef.current?.contains(e.target as Node)) cardsHold = true;
+      if (cardsRef.current?.contains(e.target as Node)) {
+        cardsHold = true;
+        followCards = true;
+      }
     };
     const onCardsUp = () => {
       cardsHold = false;
+      window.setTimeout(() => {
+        followCards = false;
+      }, 220);
     };
+    cardsRef.current?.addEventListener("scroll", onCardsScroll, { passive: true });
     window.addEventListener("pointerdown", onCardsDown);
     window.addEventListener("pointerup", onCardsUp);
     window.addEventListener("pointercancel", onCardsUp);
@@ -483,6 +354,16 @@ export function MartinPage() {
           anim = null;
           settledAt = now;
         }
+      }
+
+      const intro = Boolean(anim && anim.from < -1 && anim.to === 0);
+      if (!intro) publish(pos);
+
+      let shelfT = 1;
+      if (shelfAnim) {
+        const t = clamp((now - shelfAnim.start - shelfAnim.delay) / shelfAnim.dur, 0, 1);
+        shelfT = glide(t);
+        if (t >= 1) shelfAnim = null;
       }
 
       const hr = hero.getBoundingClientRect();
@@ -530,20 +411,26 @@ export function MartinPage() {
       const hSide = h0 * (narrow ? 0.52 : 0.58);
       const gap = Math.max(narrow ? 14 : 36, vw * (narrow ? 0.016 : 0.04));
       slotPx = (h0 * ASPECT) / 2 + (hSide * ASPECT) / 2 + gap;
-      const cy = narrow ? (topRoom + (vh - titleSpace)) / 2 + 28 : topRoom + h0 / 2;
+      const cy = vh * (narrow ? 0.48 : 0.5);
       const cx = vw / 2;
 
       const ir = inside.getBoundingClientRect();
       const insideH = inside.offsetHeight;
       const pScroll = clamp(-ir.top / Math.max(1, insideH - vh), 0, 1);
       const p1 = clamp(1 - ir.top / vh, 0, 1);
+      if (shop.dataset.shift) {
+        shop.style.transform = "";
+        delete shop.dataset.shift;
+        inside.querySelector<HTMLElement>(".pin")?.style.removeProperty("transform");
+      }
       const sr = shop.getBoundingClientRect();
+      const shopTop = sr.top;
       const seedT = clamp((pScroll - 0.56) / 0.38, 0, 1);
       const stepIndex = clamp(Math.floor(Math.min(pScroll, 0.78) / 0.195), 0, 3);
-      const step2 = clamp((pScroll - 0.195) / 0.195, 0, 1);
-      const ingredientZoom = reduce
-        ? 0
-        : easeIO(clamp(step2 / 0.4, 0, 1)) * (1 - easeIO(clamp((step2 - 0.58) / 0.42, 0, 1)));
+      const zoomIn = easeIO(clamp((pScroll - 0.1) / 0.1, 0, 1));
+      const zoomOut = easeIO(clamp((pScroll - 0.64) / 0.12, 0, 1));
+      const ingredientZoom = reduce ? 0 : zoomIn * (1 - zoomOut);
+      let markHot = 0;
 
       if (stepIndex !== lastStep) {
         lastStep = stepIndex;
@@ -552,7 +439,26 @@ export function MartinPage() {
       }
       {
         const spinP = clamp(Math.min(pScroll, 0.78) / 0.78, 0, 1);
-        const targetAng = reduce ? 0 : spinP * 360;
+        const stops: [number, number][] = [
+          [0, 0],
+          [0.12, 14],
+          [0.3, 24],
+          [0.44, 148],
+          [0.58, 166],
+          [0.7, 188],
+          [0.84, 208],
+          [1, 360],
+        ];
+        let at = 1;
+        while (at < stops.length && spinP > stops[at][0]) at += 1;
+        const from = stops[at - 1];
+        const to = stops[Math.min(at, stops.length - 1)];
+        const span = to[0] - from[0] || 1;
+        let targetAng = reduce ? 0 : lerp(from[1], to[1], glide((spinP - from[0]) / span));
+        if (!reduce) {
+          const face = clamp((ingredientZoom - 0.18) / 0.32, 0, 1);
+          targetAng = lerp(targetAng, 0, face);
+        }
         const dt = Math.min(34, now - (flip.start || now));
         flip.start = now;
         const follow = reduce ? 1 : 1 - Math.exp(-dt / 110);
@@ -560,17 +466,31 @@ export function MartinPage() {
         if (Math.abs(targetAng - flip.cur) < 0.35) flip.cur = targetAng;
         flip.lean = Math.max(-6, Math.min(6, (targetAng - flip.cur) * 0.05));
         flip.seed = 0;
+        markHot = ingredientZoom > 0.45 ? 1 : 0;
+        const mark = markRef.current;
+        const dark = darkRef.current;
+        if (dark) dark.style.opacity = "0";
+        if (mark) {
+          const lines = mark.querySelectorAll<HTMLElement>(".call");
+          const at = Math.min(lines.length - 1, Math.floor(clamp((pScroll - 0.14) / 0.56, 0, 0.999) * lines.length));
+          lines.forEach((line, i) => {
+            const show = markHot > 0.08 && i <= at;
+            if (line.dataset.on !== (show ? "true" : "false")) line.dataset.on = show ? "true" : "false";
+          });
+        }
       }
 
-      const active = mod(target);
+      const active = intro ? 0 : mod(Math.round(pos));
       const scroller = cardsRef.current;
       const activeCard = cardRefs.current[active];
-      const shopNear = sr.top < vh * 1.15 && sr.bottom > vh * 0.15;
+      const shopBottom = sr.bottom;
+      const shopNear = shopTop < vh * 1.15 && shopBottom > vh * 0.15;
       if (
         scroller &&
         activeCard &&
         activeCard.offsetWidth > 2 &&
         !cardsHold &&
+        !followCards &&
         (shopAligned !== active || (shopNear && shopGate !== active))
       ) {
         const scRect = scroller.getBoundingClientRect();
@@ -584,14 +504,18 @@ export function MartinPage() {
       if (!shopNear) shopGate = -1;
 
       const pkActive = pkRefs.current[active]?.getBoundingClientRect();
-      // 0 while the shop is still below, 1 once the cards have come up. After that the bag is the card.
-      let p3 = 0;
-      if (pkActive && pkActive.width > 2) {
-        p3 = clamp((vh * 0.96 - sr.top) / (vh * 0.5), 0, 1);
-      }
-
       const inBar = inBarRef.current?.getBoundingClientRect();
+      const exit = Math.max(0, vh - ir.bottom);
+      const dropT = clamp(exit / (vh * 1.15), 0, 1);
+      const p3 = easeIO(dropT);
+
       const fadeOthers = 1 - clamp(p1 * 1.6, 0, 1);
+      const open = easeIO(clamp((seedT - 0.08) / 0.28, 0, 1));
+      const shut = Math.max(
+        easeIO(clamp((pScroll - 0.88) / 0.1, 0, 1)),
+        easeIO(clamp((p3 - 0.55) / 0.38, 0, 1)),
+      );
+      const unzip = open * (1 - shut);
 
       controls.style.transform = `translateY(${hr.top}px)`;
       controls.style.visibility = hr.bottom > 40 && hr.top < vh ? "visible" : "hidden";
@@ -600,19 +524,8 @@ export function MartinPage() {
 
       let pinY = 0;
       if (ir.top > 0) pinY = ir.top;
-      else if (ir.bottom < vh) pinY = ir.bottom - vh;
-      const seeing = ir.bottom > 0 && ir.top < vh;
       front.style.transform = `translateY(${pinY}px)`;
-      front.style.visibility = seeing ? "visible" : "hidden";
-      if (copyRef.current) {
-        copyRef.current.style.transform = `translateY(${pinY}px)`;
-        copyRef.current.style.visibility = seeing ? "visible" : "hidden";
-      }
-      if (darkRef.current) darkRef.current.style.opacity = String(clamp((seedT - 0.34) / 0.5, 0, 1) * 0.42);
-      if (copyRef.current) {
-        const seedFade = 1 - clamp((seedT - 0.4) / 0.4, 0, 1);
-        copyRef.current.style.opacity = String(seedFade * (1 - ingredientZoom * 0.9));
-      }
+      front.style.visibility = ir.bottom > 40 && ir.top < vh && exit < 28 ? "visible" : "hidden";
 
       const reviews = page.querySelector<HTMLElement>("#reviews");
       const trade = page.querySelector<HTMLElement>("#trade");
@@ -621,9 +534,8 @@ export function MartinPage() {
         ["flavors", hr],
         ["inside", ir],
         ["shop", sr],
-        ["range", range.getBoundingClientRect()],
-        ["reels", reels?.getBoundingClientRect()],
         ["reviews", reviews?.getBoundingClientRect()],
+        ["reels", reels?.getBoundingClientRect()],
         ["trade", trade?.getBoundingClientRect()],
         ["foot", foot?.getBoundingClientRect()],
       ];
@@ -634,7 +546,7 @@ export function MartinPage() {
       const tradeOpen = trade?.dataset.invert === "true";
       const flavDark = section === "flavors" || section === "inside";
       page.dataset.flavTone = FLAVORS[active].tone;
-      const ink = flavDark || section === "shop" || section === "reviews" || section === "range" || (section === "trade" && !tradeOpen);
+      const ink = flavDark || section === "shop" || section === "reviews" || (section === "trade" && !tradeOpen);
       const tone = ink ? "ink" : "light";
       if (section !== (page.dataset.nav ?? "flavors") || page.dataset.tone !== tone) {
         page.dataset.nav = section;
@@ -650,14 +562,41 @@ export function MartinPage() {
         const k = wrapK(j - pos);
         const ak = Math.abs(k);
         let ax = cx + k * slotPx;
-        let ay = cy;
-        let ah = lerp(h0, hSide, Math.min(ak, 1));
+        if (!narrow && ak > 1) {
+          ax = cx + Math.sign(k) * (slotPx + (ak - 1) * slotPx * 0.76);
+        }
+        const side = clamp((ak - 0.12) / 0.55, 0, 1);
+        const hover = ((j * 5) % 7) - 3;
+        let ay = cy + side * hover * 16;
+        let ah = hSide;
+        {
+          const hand = clamp((ak - 0.4) / 0.2, 0, 1);
+          const presence = 1 - hand * hand * (3 - 2 * hand);
+          ah = lerp(hSide, h0, presence);
+          if (ak > 1) ah *= lerp(1, narrow ? 1 : 0.7, clamp(ak - 1, 0, 1));
+        }
         let arz = 0;
         const travel = k - Math.round(k);
-        let ary = reduce ? 0 : -travel * 58;
-        let arx = 0;
-        let aop = ak > 1.15 ? clamp(1 - (ak - 1.15) / 0.45, 0, 1) : 1;
-        if (ak > 1.85) aop = 0;
+        const lean = [-8, 7, -5, 11, -9, 6, -7, 10, -4, 8][j % 10];
+        const roll = [5, -7, 8, -4, 6, -9, 4, -6, 7, -3][j % 10];
+        const yawRest = [-16, 13, -20, 11, -9, 18, -14, 10, -18, 12][j % 10];
+        let ary = (reduce ? 0 : -travel * 58) + lerp(-6, yawRest, side);
+        let arx = lerp(-7, lean, side);
+        arz = lerp(2, roll, side);
+        const reach = narrow ? 1.15 : 2.05;
+        const gone = narrow ? 1.85 : 2.6;
+        let aop = ak > reach ? clamp(1 - (ak - reach) / (gone - reach), 0, 1) : 1;
+        if (ak > gone) aop = 0;
+        if (shelfT < 1 && ak > 0.35) {
+          const slide = 1 - shelfT;
+          ax += Math.sign(k || 1) * slide * slotPx * 0.9;
+          ay += slide * 36;
+          aop *= shelfT;
+        }
+        const shade = ak < 1.05 ? side * 0.5 : clamp(0.5 + (ak - 1.05) * 0.28, 0, 0.78);
+        const lit = j === active && markHot > 0.08 ? 1 + markHot * 0.16 : 1 - shade;
+        const nextFilter = lit > 0.97 ? "none" : `brightness(${lit.toFixed(3)})`;
+        if (el.style.filter !== nextFilter) el.style.filter = nextFilter;
 
         const card = cardRefs.current[j];
         const pr = j === active ? pkActive : null;
@@ -687,16 +626,23 @@ export function MartinPage() {
             by = heldInside.y;
             bh = heldInside.h;
           } else if (!heldInside) {
-            bx = spot.x;
-            by = spot.y;
-            bh = spot.h;
+            if (ir.top <= 1) {
+              heldInside = { x: vw / 2, y: vh * 0.5, h: Math.min(spot.h, vh * 0.64) };
+              bx = heldInside.x;
+              by = heldInside.y;
+              bh = heldInside.h;
+            } else {
+              bx = spot.x;
+              by = spot.y;
+              bh = spot.h;
+            }
           } else {
             bx = heldInside.x;
             by = heldInside.y;
             bh = heldInside.h;
           }
           if (ingredientZoom > 0.001) {
-            const scale = 1 + ingredientZoom * (narrow ? 0.95 : 1.25);
+            const scale = 1 + ingredientZoom * (narrow ? 0.28 : 0.38);
             const destX = lerp(bx, vw * 0.5, ingredientZoom);
             const destY = lerp(by, vh * 0.47, ingredientZoom);
             bh *= scale;
@@ -733,6 +679,20 @@ export function MartinPage() {
           x = lerp(lerp(ax, bx, e1), cxp, e3);
           y = lerp(lerp(ay, by, e1), cyp, e3);
           h = lerp(lerp(ah, bh, e1), ch, e3);
+          if (exit > 0 && heldInside && pr && pr.width > 2) {
+            const cardY = pr.top + pr.height / 2;
+            const maxDrop = vh * 0.16;
+            const target = heldInside.y + maxDrop;
+            if (cardY >= target) {
+              const t = clamp(1 - (cardY - target) / (vh * 0.85), 0, 1);
+              y = heldInside.y + maxDrop * easeIO(t);
+              h = heldInside.h;
+            } else {
+              y = cardY;
+              const dock = clamp((target - cardY) / (vh * 0.22), 0, 1);
+              h = lerp(heldInside.h, pr.height, easeIO(dock));
+            }
+          }
           rz = lerp(lerp(arz, brz, e1), crz, e3);
           ry = lerp(lerp(ary, bry, e1), cry, e3);
           rx = lerp(lerp(arx, brx, e1), crx, e3);
@@ -745,7 +705,7 @@ export function MartinPage() {
             el.style.width = `${h * ASPECT * sx}px`;
             if (pt >= 1) poke = null;
           }
-          card?.classList.toggle("live", p3 > 0.2);
+          card?.classList.toggle("live", p3 > 0.98);
         } else {
           op = aop * fadeOthers;
           card?.classList.remove("live");
@@ -783,8 +743,58 @@ export function MartinPage() {
         }
       }
 
+      const head = shop.querySelector<HTMLElement>(".shop-head");
+      if (head) {
+        head.style.opacity = "1";
+        head.style.transform = "";
+        head.dataset.shift = "0";
+      }
+
       const origin = { x: cx, y: cy };
       const activeEl = bagRefs.current[active];
+      if (activeEl && markRef.current && vw >= 900) {
+        const br = activeEl.getBoundingClientRect();
+        const id = FLAVORS[active]?.id ?? "salted";
+        const seasoned = ["dill-pickle", "creamy-ranch", "chili-lime", "chili-pineapple", "alfredo-garlic"].includes(id);
+        const spots = id === "pumpkin"
+          ? [[0.5, 0.58], [0.48, 0.38], [0.3, 0.8], [0.4, 0.84]]
+          : id === "premium-jumbo"
+            ? [[0.5, 0.42], [0.55, 0.7], [0.26, 0.84], [0.36, 0.85]]
+          : seasoned
+            ? [[0.48, 0.5], [0.56, 0.66], [0.28, 0.83], [0.37, 0.845]]
+            : [[0.55, 0.66], [0.4, 0.46], [0.31, 0.785], [0.41, 0.825]];
+        const notes = markRef.current.querySelectorAll<HTMLElement>(".call");
+        const groups = markRef.current.querySelectorAll<SVGGElement>(".call-lines g");
+        notes.forEach((note, i) => {
+          const group = groups[i];
+          const line = group?.querySelector("line");
+          const dot = group?.querySelector("circle");
+          const on = note.dataset.on === "true" && br.width > 80;
+          if (group) group.style.opacity = on ? "1" : "0";
+          if (!on || !line || !dot) return;
+          const [fx, fy] = spots[i] ?? spots[0];
+          const tx = br.left + br.width * fx;
+          const ty = br.top + br.height * fy;
+          const w = Math.min(210, vw * 0.2);
+          const side = i < 2 ? "r" : "l";
+          let left = side === "r" ? br.right + 20 : br.left - 20 - w;
+          let top = side === "r" ? ty - (i === 1 ? 6 : 22) : ty + (i === 2 ? -52 : 10);
+          left = clamp(left, 20, vw - w - 20);
+          top = clamp(top, 96, vh - 110);
+          note.style.left = `${left}px`;
+          note.style.top = `${top}px`;
+          note.style.right = "auto";
+          note.style.width = `${w}px`;
+          const x1 = side === "r" ? left : left + w;
+          const y1 = top + 8;
+          line.setAttribute("x1", String(x1));
+          line.setAttribute("y1", String(y1));
+          line.setAttribute("x2", String(tx));
+          line.setAttribute("y2", String(ty));
+          dot.setAttribute("cx", String(tx));
+          dot.setAttribute("cy", String(ty));
+        });
+      }
       if (activeEl) {
         const mx = /translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec(activeEl.style.transform);
         if (mx) {
@@ -792,7 +802,23 @@ export function MartinPage() {
           origin.y = Number(mx[2]) + activeEl.offsetHeight / 2;
         }
       }
-      bagTick();
+      if (copyRef.current) {
+        const y = ir.top > 0 ? ir.top : exit > 0 ? -exit * 1.85 : 0;
+        copyRef.current.style.transform = `translateY(${y}px)`;
+        copyRef.current.style.opacity = "1";
+        const on = y > -vh && y < vh && ir.top < vh;
+        copyRef.current.style.visibility = on ? "visible" : "hidden";
+        copyRef.current.style.color = "";
+        copyRef.current.querySelectorAll<HTMLElement>(".in-top, .in-bottom").forEach((line) => {
+          line.dataset.on = on ? "true" : "false";
+          line.style.top = "";
+        });
+      }
+      try {
+        bagTick();
+      } catch {
+        /* a bad frame should not stop the page */
+      }
 
       bitRefs.current.forEach((bit, i) => {
         if (!bit) return;
@@ -801,6 +827,11 @@ export function MartinPage() {
           return;
         }
         const piece = PIECES[i];
+        const src = FLAVORS[active].id === "pumpkin" ? `/bags/bits/p${i % 4}.webp?v=2` : piece.src;
+        if (bit.dataset.bit !== src) {
+          bit.dataset.bit = src;
+          bit.style.backgroundImage = `url(${src})`;
+        }
         const delay = piece.phase * 0.16;
         const life = clamp((seedT - delay) / (0.9 - delay), 0, 1);
         if (life <= 0) {
@@ -839,16 +870,32 @@ export function MartinPage() {
       window.removeEventListener("pointerdown", onCardsDown);
       window.removeEventListener("pointerup", onCardsUp);
       window.removeEventListener("pointercancel", onCardsUp);
+      cardsRef.current?.removeEventListener("scroll", onCardsScroll);
       document.body.classList.remove("dragging");
     };
   }, []);
 
   useEffect(() => {
     const urls = FLAVORS.flatMap((flavor) => (flavor.model ? [flavor.model] : []));
+    if (!urls.length) return;
+    const near = [-1, 0, 1].map((delta) => urls[(shown + delta + urls.length) % urls.length]);
+    let cancel = false;
     import("./bags3d").then(({ ensureBagStage, tickBags }) => {
-      ensureBagStage(urls);
+      if (cancel) return;
+      ensureBagStage(near);
       bagTick = tickBags;
     });
+    return () => {
+      cancel = true;
+    };
+  }, [shown]);
+
+  useEffect(() => {
+    const urls = FLAVORS.flatMap((flavor) => (flavor.model ? [flavor.model] : []));
+    const id = window.setTimeout(() => {
+      import("./bags3d").then(({ ensureBagStage }) => ensureBagStage(urls));
+    }, 1800);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -911,118 +958,6 @@ export function MartinPage() {
     });
   }
 
-  function bagPrice(index: number) {
-    const packs = FLAVORS[index].packs;
-    return (packs.find((pack) => pack.count === 1) ?? packs[0]).price;
-  }
-
-  function addToBox(index: number) {
-    setBox((prev) => (prev.length >= 16 ? prev : [...prev, index]));
-  }
-
-  function dropIntoBox(index: number) {
-    if (packed.current >= 16) return;
-    const slot = packed.current;
-    packed.current += 1;
-    const from = faceRef.current?.getBoundingClientRect();
-    const well = wellRef.current?.getBoundingClientRect();
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!from || !well || from.width < 2 || reduce) {
-      addToBox(index);
-      return;
-    }
-    const source = faceRef.current?.querySelector("canvas");
-    const node = document.createElement("canvas");
-    node.width = source?.width || 560;
-    node.height = source?.height || 904;
-    const ctx = node.getContext("2d");
-    if (source && ctx) ctx.drawImage(source, 0, 0);
-    else {
-      const img = new Image();
-      img.src = FLAVORS[index].front;
-      img.onload = () => ctx?.drawImage(img, 0, 0, node.width, node.height);
-    }
-    const col = slot % 4;
-    const row = Math.floor(slot / 4);
-    const cellW = well.width / 4;
-    const cellH = well.height / 4;
-    const bagH = cellH * 0.9;
-    const bagW = bagH * ASPECT;
-    const dx = well.left + col * cellW + cellW / 2 - (from.left + from.width / 2);
-    const dy = well.top + row * cellH + cellH - bagH / 2 - (from.top + from.height / 2);
-    const scale = bagW / from.width;
-    node.style.cssText = `position:fixed;z-index:40;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;pointer-events:none;filter:drop-shadow(0 18px 10px rgba(26,33,71,.25));`;
-    document.body.appendChild(node);
-    const anim = node.animate(
-      [
-        { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", offset: 0 },
-        { transform: `translate3d(${dx * 0.2}px, ${Math.min(dy * 0.35, -30)}px, 0) rotate(-11deg) scale(0.86)`, offset: 0.28 },
-        { transform: `translate3d(${dx}px, ${dy + 14}px, 0) rotate(6deg) scale(${scale})`, offset: 0.78 },
-        { transform: `translate3d(${dx}px, ${dy}px, 0) rotate(0deg) scale(${scale})`, offset: 1 },
-      ],
-      { duration: 860, easing: "cubic-bezier(.45,.05,.2,1)", fill: "forwards" },
-    );
-    anim.onfinish = () => {
-      node.remove();
-      addToBox(index);
-      window.setTimeout(() => window.dispatchEvent(new Event("scroll")), 40);
-    };
-  }
-
-  function grabBag(index: number, event: ReactPointerEvent<HTMLButtonElement>) {
-    if (box.length >= 16) return;
-    const from = event.currentTarget;
-    const startX = event.clientX;
-    const startY = event.clientY;
-    let moved = false;
-    const ghost = document.createElement("img");
-    ghost.src = FLAVORS[index].front;
-    ghost.alt = "";
-    const rect = from.getBoundingClientRect();
-    ghost.style.cssText = `position:fixed;z-index:80;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;object-fit:contain;pointer-events:none;`;
-    document.body.appendChild(ghost);
-    const move = (e: PointerEvent) => {
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (dx * dx + dy * dy > 36) moved = true;
-      ghost.style.transform = `translate(${dx}px, ${dy}px)`;
-    };
-    const up = (e: PointerEvent) => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      ghost.remove();
-      const bin = boxRef.current?.getBoundingClientRect();
-      const dropped = bin && e.clientX >= bin.left && e.clientX <= bin.right && e.clientY >= bin.top && e.clientY <= bin.bottom;
-      if (!moved || dropped) addToBox(index);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  }
-
-  function buyPack() {
-    if (box.length === 0) return;
-    const names = box.map((slot) => FLAVORS[slot].name).join(", ");
-    const due = Math.round(box.reduce((sum, slot) => sum + bagPrice(slot), 0) * 100) / 100;
-    addLine({
-      key: `bundle-${names}-${due}`,
-      name: "Your bundle",
-      detail: names,
-      price: due,
-      img: FLAVORS[box[0]].front,
-    });
-    setBox([]);
-    setAdded(true);
-    setOpen(true);
-    window.setTimeout(() => setAdded(false), 1600);
-  }
-
-  const boxTotal = Math.round(box.reduce((sum, slot) => sum + bagPrice(slot), 0) * 100) / 100;
-  const tally = FLAVORS.map((flavor, index) => ({
-    flavor,
-    index,
-    count: box.filter((slot) => slot === index).length,
-  })).filter((row) => row.count > 0);
-
   function scrollToStep(i: number) {
     const section = insideRef.current;
     if (!section) return;
@@ -1035,22 +970,18 @@ export function MartinPage() {
   return (
     <div className="page" ref={pageRef}>
       <header className="nav" data-tone={tone}>
-        <a className="brand" href="#flavors">
+        <a className="brand" href="#main">
           <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <button type="button" className="menu-btn" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
           Menu
         </button>
         <nav className="links" aria-label="Page">
-          <a href="#flavors" data-on={nav === "flavors" || nav === "inside" || nav === "shop"}>
+          <a href="#main" data-on={nav === "flavors" || nav === "inside" || nav === "shop"}>
             Home
           </a>
           <a href="/journal">Articles</a>
           <a href="/shop">Shop</a>
-          <a href="/subscribe">Subscribe</a>
-          <a href="#range" data-on={nav === "range"}>
-            Bundle
-          </a>
           <a href="/about">About</a>
           <a href="/contact">Contact us</a>
         </nav>
@@ -1066,21 +997,14 @@ export function MartinPage() {
       </header>
       {menu ? <SiteMenu onClose={() => setMenu(false)} /> : null}
 
-      <section className="hero" id="flavors" ref={heroRef}>
+      <section className="hero" id="main" ref={heroRef}>
         <div className="reveal" ref={revealRef} />
-        <div className="hero-copy">
-          <p className="kicker">Freshly roasted in California</p>
-          <h1 key={flavor.id}>
+        <div className="hero-copy" key={flavor.id}>
+          <h1 className="hero-name">
             <a href={`/product/${flavor.id}`}>
-              {flavor.name.split(" ").map((word) => (
-                <span key={word}>
-                  {word}
-                  <br />
-                </span>
-              ))}
+              <span>{flavor.name}</span>
             </a>
           </h1>
-          <p className="hero-line">{flavor.line}</p>
         </div>
       </section>
 
@@ -1114,10 +1038,15 @@ export function MartinPage() {
                   decoding="async"
                   loading={i === 0 ? "eager" : "lazy"}
                 />
-                <img className="face back" src={f.back} alt="" loading="lazy" decoding="async" />
+                <img className="face back" src={f.back} alt={`${f.name}, back of the bag`} loading="lazy" decoding="async" />
               </>
             )}
           </div>
+          <span className="zip" aria-hidden="true">
+            <i className="zip-mouth" />
+            <i className="zip-seam" />
+            <i className="zip-pull" />
+          </span>
         </a>
       ))}
 
@@ -1128,16 +1057,40 @@ export function MartinPage() {
         </div>
       </section>
       <div className="in-back" ref={copyRef}>
-        <h2 className="in-head" key={`${step}-${flavor.id}`}>
-          {head.split("\n").map((line, i) => (
-            <span key={`${line}-${i}`}>
-              {line}
-              <br />
-            </span>
-          ))}
-        </h2>
+        <p className="in-top" data-on="false">
+          <span className="in-meet">MEET</span>
+          <br />
+          {flavor.name.toUpperCase()}
+        </p>
+        <p className="in-bottom" data-on="false">
+          GOOD LUCK
+          <br />
+          PUTTING IT DOWN.
+        </p>
       </div>
       <div className="in-front" ref={inFrontRef}>
+        <div className="fact-board" ref={markRef}>
+          <svg className="call-lines" aria-hidden="true">
+            {BAG_CALLS.salted.map((_, index) => (
+              <g key={index} data-i={index}>
+                <line x1="0" y1="0" x2="0" y2="0" />
+                <circle r="3" cx="0" cy="0" />
+              </g>
+            ))}
+          </svg>
+          {(BAG_CALLS[flavor.id] ?? BAG_CALLS["dill-pickle"]).map((call, index) => (
+            <div
+              key={call.title}
+              className={`call note note-${"abcd"[index] ?? "d"}`}
+              data-side={index < 2 ? "r" : "l"}
+              data-on="false"
+            >
+              <b>{call.title}</b>
+              <i />
+              <span>{call.body}</span>
+            </div>
+          ))}
+        </div>
         <div className="frame">
           <p className="in-cap">{STEPS[step].cap}</p>
         </div>
@@ -1152,14 +1105,20 @@ export function MartinPage() {
         ))}
       </div>
 
-      <section className="shop" id="shop" ref={shopRef}>
+      <section
+        className="shop"
+        id="shop"
+        ref={shopRef}
+        style={{
+          background: FLAVORS[shown].paper,
+          color: FLAVORS[shown].ink,
+          ["--paper" as string]: FLAVORS[shown].paper,
+          ["--ink" as string]: FLAVORS[shown].ink,
+          ["--accent" as string]: FLAVORS[shown].accent,
+        }}
+      >
         <div className="shop-head">
-          <h2>
-            GRAB
-            <br />
-            A BAG
-          </h2>
-          <p>Eleven flavors. One bag, or the case. Roasted in California.</p>
+          <h2>GRAB A BAG</h2>
         </div>
         <div className="cards" ref={cardsRef} data-many={FLAVORS.length > 3}>
           {FLAVORS.map((f, i) => {
@@ -1175,10 +1134,10 @@ export function MartinPage() {
                 data-paper="true"
                 ref={(n) => { cardRefs.current[i] = n; }}
                 style={{
-                  background: f.paper,
                   color: f.ink,
                   ["--card-ink"]: f.ink,
                   ["--card-paper"]: f.paper,
+                  ["--accent"]: f.accent,
                 } as CSSProperties}
                 onMouseMove={(e) => {
                   if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -1200,10 +1159,9 @@ export function MartinPage() {
                 <h3>
                   <a href={`/product/${f.id}`}>{f.name}</a>
                 </h3>
-                <p className="sub">{f.line}</p>
                 <div className="pk" ref={(n) => { pkRefs.current[i] = n; }}>
                   <a href={`/product/${f.id}`}>
-                    <img src={f.front} alt="" loading="lazy" decoding="async" data-bag-view={f.model} data-bag-still={f.id} />
+                    <img src={f.front} alt={`${f.name} bag`} loading="lazy" decoding="async" data-bag-view={f.model} data-bag-still={f.id} />
                   </a>
                 </div>
                 {sizes ? (
@@ -1213,6 +1171,7 @@ export function MartinPage() {
                         key={item.label}
                         type="button"
                         data-on={oz[i] === si}
+                        aria-label={`${item.label} bag of ${f.name}`}
                         onClick={() => setOz((prev) => prev.map((v, idx) => (idx === i ? si : v)))}
                       >
                         {item.label}
@@ -1226,6 +1185,7 @@ export function MartinPage() {
                       <button
                         data-on={pick[i] === 0}
                         data-one="true"
+                        aria-label={`1 bag of ${f.name}`}
                         onClick={() => setPick((prev) => prev.map((v, idx) => (idx === i ? 0 : v)))}
                       >
                         1
@@ -1238,6 +1198,7 @@ export function MartinPage() {
                         <button
                           key={p.count}
                           data-on={pick[i] === pi}
+                          aria-label={`${p.count} bags of ${f.name}`}
                           onClick={() => setPick((prev) => prev.map((v, idx) => (idx === i ? pi : v)))}
                         >
                           {p.count}
@@ -1265,130 +1226,48 @@ export function MartinPage() {
         </div>
       </section>
 
-      <section className="range" id="range" ref={rangeRef} style={{ background: FLAVORS[held].paper, color: FLAVORS[held].ink }}>
-        <p className="range-count" aria-hidden="true">{String(box.length).padStart(2, "0")}</p>
-        <header className="range-head">
-          <p>Sixteen in the case</p>
-          <h2>
-            BUILD
-            <br />
-            THE BOX
-          </h2>
-        </header>
-        <div className="range-hold">
-          <button type="button" className="range-arrow" aria-label="Previous flavor" onClick={() => setHeld((n) => (n + FLAVORS.length - 1) % FLAVORS.length)}>
-            ‹
-          </button>
-          <button
-            type="button"
-            className="range-bag"
-            disabled={box.length >= 16}
-            onClick={() => dropIntoBox(held)}
-          >
-            <span className="range-face" ref={faceRef}>
-              <img src={FLAVORS[held].front} alt="" draggable={false} data-bag-view={FLAVORS[held].model} />
-            </span>
-            <b>{FLAVORS[held].name}</b>
-            <small>{box.length >= 16 ? "The box is full" : `${money(bagPrice(held))} · tap to drop`}</small>
-          </button>
-          <button type="button" className="range-arrow" aria-label="Next flavor" onClick={() => setHeld((n) => (n + 1) % FLAVORS.length)}>
-            ›
-          </button>
+      <section className="reviews" id="reviews">
+        <div className="reviews-head">
+          <p>Five stars, from people who finish the bag.</p>
+          <h2>WHAT PEOPLE SAY</h2>
         </div>
-        <div className="range-pills" role="tablist" aria-label="Flavors">
-          {FLAVORS.map((f, i) => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={held === i}
-              data-on={held === i}
-              style={held === i ? { background: f.ink, color: f.paper, borderColor: f.ink } : undefined}
-              onClick={() => setHeld(i)}
-            >
-              {f.num}
-            </button>
-          ))}
-        </div>
-        <div className="ship" ref={boxRef}>
-          <div className="ship-well" ref={wellRef} data-empty={box.length === 0}>
-            {box.length === 0 ? <p className="ship-empty">Drop a bag in</p> : null}
-            {box.map((slot, i) => (
-              <button
-                key={`${slot}-${i}`}
-                type="button"
-                className="ship-item"
-                onClick={() => {
-                  packed.current = Math.max(0, packed.current - 1);
-                  setBox((prev) => prev.filter((_, at) => at !== i));
-                }}
-                aria-label={`Remove ${FLAVORS[slot].name}`}
-              >
-                <span className="ship-face">
-                  <img src={FLAVORS[slot].front} alt="" data-bag-view={FLAVORS[slot].model} />
+        {(() => {
+          const lead = SHELF_REVIEWS.find((review) => review.quote.includes("72 bags")) ?? SHELF_REVIEWS[0];
+          const rest = SHELF_REVIEWS.filter((review) => review !== lead);
+          return (
+            <>
+              <figure className="review review-lead">
+                <span className="stars" aria-label={`${lead.stars} out of 5 stars`}>
+                  {"★".repeat(lead.stars)}
                 </span>
-              </button>
-            ))}
-          </div>
-          <div className="ship-front">
-            <div className="ship-calc">
-              <p className="bill-kicker">{box.length} of 16</p>
-              <p className="bill-names">
-                {tally.length === 0 ? "Nothing packed" : tally.map((row) => `${row.flavor.name} × ${row.count}`).join("  ·  ")}
-              </p>
-              <div className="bill-total">
-                <span>Total</span>
-                <strong>{money(boxTotal)}</strong>
+                <p>{lead.quote}</p>
+                {lead.name ? <figcaption>{lead.name}</figcaption> : null}
+              </figure>
+              <div className="review-grid">
+                {rest.map((review) => (
+                  <figure className="review" key={review.quote}>
+                    <span className="stars" aria-label={`${review.stars} out of 5 stars`}>
+                      {"★".repeat(review.stars)}
+                    </span>
+                    <p>{review.quote}</p>
+                    {review.name ? <figcaption>{review.name}</figcaption> : null}
+                  </figure>
+                ))}
               </div>
-              <button className="pack-buy" disabled={box.length === 0 && !added} data-added={added} onClick={buyPack}>
-                {added ? "Added to cart" : box.length >= 16 ? "Box is full" : "Add this box"}
-              </button>
-            </div>
-          </div>
-        </div>
+            </>
+          );
+        })()}
       </section>
 
       <section className="reels" id="reels" ref={reelsRef}>
         <div className="reels-head">
           <h2>
-            SEEN
+            Thank you for the support
             <br />
-            AROUND
+            Around the world
           </h2>
-          <p>Clips from the feed. They stay quiet until you play one.</p>
         </div>
-        <div className="reel-grid">
-          {REELS.map((reel) => (
-            <ReelCard key={reel.id} reel={reel} />
-          ))}
-        </div>
-      </section>
-
-      <section className="reviews" id="reviews">
-        <div className="reviews-head">
-          <h2>
-            WHAT
-            <br />
-            PEOPLE SAY
-          </h2>
-          <p>From buyers on Amazon and Walmart. The crunch, the size, the salt.</p>
-        </div>
-        <div className="review-grid">
-          {REVIEWS.map((review) => (
-            <figure className="review" key={review.name}>
-              <div className="stars" aria-label={`${review.stars} stars`}>
-                {"★★★★★".slice(0, review.stars)}
-              </div>
-              <p>{review.quote}</p>
-              <figcaption>
-                {review.name}
-                <span>
-                  {review.flavor} · {review.where}
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <ReelCylinder reels={REELS} />
       </section>
 
       <TradeSection />
@@ -1407,7 +1286,7 @@ export function MartinPage() {
             {lines.length === 0 ? <p className="empty">Nothing in the bag yet.</p> : null}
             {lines.map((l) => (
               <div className="line" key={l.key}>
-                <img src={l.img} alt="" />
+                <img src={l.img} alt={`${l.name} bag`} />
                 <p>
                   {l.name} × {l.qty}
                   <br />

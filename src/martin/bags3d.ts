@@ -73,8 +73,19 @@ export function createBagStage(canvas: HTMLCanvasElement) {
           const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           list.forEach((material) => {
             material.transparent = true;
-            const shaded = material as Material & { roughness?: number };
+            const shaded = material as Material & {
+              roughness?: number;
+              map?: { anisotropy: number; needsUpdate: boolean };
+              normalMap?: { anisotropy: number; needsUpdate: boolean };
+              emissiveMap?: { anisotropy: number; needsUpdate: boolean };
+            };
             if (typeof shaded.roughness === "number") shaded.roughness = Math.min(shaded.roughness, 0.42);
+            const aniso = renderer.capabilities.getMaxAnisotropy();
+            for (const map of [shaded.map, shaded.normalMap, shaded.emissiveMap]) {
+              if (!map) continue;
+              map.anisotropy = aniso;
+              map.needsUpdate = true;
+            }
             materials.push(material);
           });
         });
@@ -175,18 +186,29 @@ function viewFor(el: HTMLElement) {
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
     canvas = document.createElement("canvas");
     canvas.className = "bag-gl";
+    canvas.style.animationDelay = `${-((el.dataset.bagView?.length ?? 1) * 0.17) % 5}s`;
     host.appendChild(canvas);
   }
   return canvas;
 }
 
-function copyRender(canvas: HTMLCanvasElement, url: string, rx: number, ry: number, rz: number) {
+function copyRender(
+  canvas: HTMLCanvasElement,
+  url: string,
+  rx: number,
+  ry: number,
+  rz: number,
+  cssW = 420,
+  cssH = 680,
+) {
   if (!stage) return;
-  const key = `${paintGen}|${url}|${rx.toFixed(1)}|${ry.toFixed(1)}|${rz.toFixed(1)}`;
+  const w = 720;
+  const h = 1160;
+  const key = `${paintGen}|${url}|${rx.toFixed(1)}|${ry.toFixed(1)}|${rz.toFixed(1)}|${w}x${h}`;
   if (painted.get(canvas) === key) return;
   const gl = document.querySelector<HTMLCanvasElement>(".bag-stage");
   if (!gl) return;
-  const drew = stage.renderOne(url, rx, ry, rz, 560, 904);
+  const drew = stage.renderOne(url, rx, ry, rz, w, h);
   if (!drew) return;
   painted.set(canvas, key);
   if (canvas.width !== gl.width) canvas.width = gl.width;
@@ -194,6 +216,8 @@ function copyRender(canvas: HTMLCanvasElement, url: string, rx: number, ry: numb
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(gl, 0, 0);
 }
 
@@ -215,6 +239,8 @@ export function tickBags() {
       Number(el.dataset.rx ?? "0"),
       Number(el.dataset.ry ?? "0"),
       Number(el.dataset.rz ?? "0"),
+      el.offsetWidth,
+      el.offsetHeight,
     );
   });
 }

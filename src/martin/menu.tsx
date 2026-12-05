@@ -4,17 +4,17 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/journal", label: "Articles" },
   { href: "/shop", label: "Shop" },
-  { href: "/subscribe", label: "Subscribe" },
-  { href: "/#range", label: "Bundle" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact us" },
 ];
 
 const POLICIES = [
   { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/cookies", label: "Cookie Policy" },
   { href: "/refund", label: "Refund policy" },
   { href: "/shipping", label: "Shipping Policy" },
-  { href: "/terms", label: "Terms of Service" },
+  { href: "/do-not-sell", label: "Do not sell" },
   { href: "/faqs", label: "FAQs" },
 ];
 

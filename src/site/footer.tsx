@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { SOCIAL } from "./copy";
+import { FormConsent } from "./consent";
 
 const FAQ = [
   ["FAQs", "/faqs"],
   ["Contact us", "/contact"],
-  ["Track Order", "/track"],
 ];
 
 const POLICIES = [
   ["Privacy Policy", "/privacy"],
+  ["Terms of Service", "/terms"],
+  ["Cookie Policy", "/cookies"],
   ["Refund Policy", "/refund"],
   ["Shipping Policy", "/shipping"],
-  ["Terms of Service", "/terms"],
+  ["Do not sell", "/do-not-sell"],
 ];
 
 function SocialIcon({ name }: { name: string }) {
@@ -34,16 +36,6 @@ function SocialIcon({ name }: { name: string }) {
       </svg>
     );
   }
-  if (name === "Twitter") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M17.6 4h2.4l-5.3 6.1L21 20h-4.6l-3.6-4.7L8.6 20H6.2l5.7-6.5L3.4 4h4.7l3.3 4.3L17.6 4zm-.8 14.4h1.3L7.3 5.5H5.9l10.9 12.9z"
-          fill="currentColor"
-        />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -57,9 +49,12 @@ function SocialIcon({ name }: { name: string }) {
 export function SiteFooter() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    if (!event.currentTarget.elements.namedItem("consent")) return;
+    const box = event.currentTarget.elements.namedItem("consent");
+    if (!(box instanceof HTMLInputElement) || !box.checked) return;
     setSent(true);
   };
   return (
@@ -92,21 +87,28 @@ export function SiteFooter() {
             <p className="site-foot-thanks">You're on the list.</p>
           ) : (
             <form onSubmit={onSubmit}>
-              <label className="sr-only" htmlFor="foot-email">
-                Enter your email
-              </label>
-              <input
-                id="foot-email"
-                type="email"
-                required
-                placeholder="Enter your email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                autoComplete="email"
-              />
-              <button type="submit" aria-label="Subscribe">
-                →
-              </button>
+              <div className="site-foot-email">
+                <label className="sr-only" htmlFor="foot-email">
+                  Enter your email
+                </label>
+                <input
+                  id="foot-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  suppressHydrationWarning
+                />
+                <button type="submit" aria-label="Subscribe">
+                  →
+                </button>
+              </div>
+              <FormConsent id="foot-consent">
+                Email me about new products and offers. Only this email address.
+              </FormConsent>
             </form>
           )}
           <div className="site-social">
@@ -122,7 +124,20 @@ export function SiteFooter() {
         <a className="brand" href="/">
           <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
-        <p>Mr. Martin, Inc. · 622 Glenoaks Blvd, San Fernando, CA 91340 · (818) 361-9999</p>
+        <div className="site-foot-legal">
+          <p>
+            Mr. Martin, Inc. · 622 Glenoaks Blvd, San Fernando, CA 91340 · (818) 361-9999 ·{" "}
+            <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>
+          </p>
+          <p>© {new Date().getFullYear()} Mr. Martin, Inc. Bag art and photographs on this site are © Mr. Martin, Inc.</p>
+          <button
+            type="button"
+            className="cookie-settings"
+            onClick={() => window.dispatchEvent(new Event("mm-open-consent"))}
+          >
+            Cookie settings
+          </button>
+        </div>
       </div>
     </footer>
   );
