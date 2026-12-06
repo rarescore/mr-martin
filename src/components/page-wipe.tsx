@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import "./page-wipe.css";
 
 export function PageWipe() {
   const router = useRouter();
@@ -33,7 +32,7 @@ export function PageWipe() {
 
       const root = document.documentElement;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const wipe = document.querySelector(".page-wipe");
+      const wipe = document.querySelector<HTMLElement>(".page-wipe");
       const go = () => {
         const hash = url.hash.replace(/^#/, "");
         const done = () => {
@@ -42,6 +41,7 @@ export function PageWipe() {
             root.classList.remove("wiping");
             window.setTimeout(() => {
               wipe?.classList.remove("on", "leave");
+              if (wipe) wipe.hidden = true;
               busy.current = false;
             }, reduce ? 0 : 700);
           });
@@ -53,7 +53,12 @@ export function PageWipe() {
         }
       };
 
-      wipe?.classList.add("on");
+      if (wipe) {
+        wipe.hidden = false;
+        // Establish the hidden-to-visible start frame before animating.
+        void wipe.offsetWidth;
+        wipe.classList.add("on");
+      }
       root.classList.add("wiping");
       if (reduce) go();
       else window.setTimeout(go, 640);
@@ -64,9 +69,9 @@ export function PageWipe() {
   }, [router]);
 
   return (
-    <div className="page-wipe" aria-hidden="true">
+    <div className="page-wipe" aria-hidden="true" hidden>
       <i className="sq" />
-      <img className="logo" src="/logo.webp" alt="" />
+      <img className="logo" src="/logo.webp" alt="" width={1238} height={1216} style={{ objectFit: "contain" }} />
     </div>
   );
 }

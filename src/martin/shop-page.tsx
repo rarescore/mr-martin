@@ -8,8 +8,6 @@ import { variantKey } from "./shopify";
 import { noteAdd, useTrack } from "./track-ui";
 import { SoonNote } from "./soon";
 import { SiteFooter } from "@/site/footer";
-import "@/site/site.css";
-import "./page.css";
 
 export function ShopPage() {
   const [menu, setMenu] = useState(false);
@@ -95,10 +93,10 @@ export function ShopPage() {
                 <p className="sub">{flavor.line}</p>
                 <div className="pk">
                   {flavor.soon ? (
-                    <img src={bagPoster(flavor)} alt={`${flavor.name} bag`} loading="lazy" decoding="async" data-bag-view={flavor.model} data-bag-still={flavor.id} />
+                    <img alt="" data-bag-view={flavor.model} data-bag-still={flavor.id} />
                   ) : (
                     <a href={`/product/${flavor.id}`}>
-                      <img src={bagPoster(flavor)} alt={`${flavor.name} bag`} loading="lazy" decoding="async" data-bag-view={flavor.model} data-bag-still={flavor.id} />
+                      <img alt="" data-bag-view={flavor.model} data-bag-still={flavor.id} />
                     </a>
                   )}
                 </div>

@@ -283,7 +283,7 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
 
   const video = document.createElement("video");
   video.muted = true;
-  video.loop = true;
+  video.loop = false;
   video.playsInline = true;
   video.preload = "none";
   video.setAttribute("playsinline", "");
@@ -292,6 +292,7 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
   video.style.cssText =
     "position:fixed;left:-9999px;top:0;width:270px;height:480px;opacity:0.02;pointer-events:none";
   document.body.appendChild(video);
+  video.addEventListener("ended", () => advance());
   const frameCanvas = document.createElement("canvas");
   const frameCtx = frameCanvas.getContext("2d", { alpha: false });
   const frameTex = new CanvasTexture(frameCanvas);
@@ -340,8 +341,8 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
   let angle = 0;
   let velocity = 0;
   let target = 0;
-  let mode: Mode = reduced ? "hold" : "hold";
-  let holdUntil = performance.now() + (reduced ? 1e15 : 1600);
+  let mode: Mode = "hold";
+  let holdUntil = performance.now() + (reduced ? 1e15 : 12000);
   let paused = false;
   let holding = false;
   let inView = false;
@@ -351,6 +352,24 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
   let active = 0;
   let live = -1;
   let disposed = false;
+  let stepLock = 0;
+
+  function armHold(now: number) {
+    mode = "hold";
+    const reel = reels[active];
+    const same = Boolean(reel?.src) && video.dataset.reel === reel.id && Number.isFinite(video.duration) && video.duration > 0;
+    const left = same ? Math.max(0.6, video.duration - video.currentTime) * 1000 : 8000;
+    holdUntil = now + (paused || reduced ? 1e15 : Math.min(12000, left));
+  }
+
+  function advance() {
+    if (disposed || paused || reduced || holding) return;
+    if (mode === "drag" || mode === "glide" || mode === "coast") return;
+    const now = performance.now();
+    if (now < stepLock) return;
+    stepLock = now + 500;
+    goToIndex(nearest().index + 1);
+  }
 
   function pxPerRad() {
     const dist = camera.position.z - radius;
@@ -426,6 +445,13 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
       video.poster = reel.poster;
       video.src = reel.src;
       if (frameCtx && frameCanvas.width > 0) frameCtx.clearRect(0, 0, frameCanvas.width, frameCanvas.height);
+      video.addEventListener(
+        "loadedmetadata",
+        () => {
+          if (mode === "hold") armHold(performance.now());
+        },
+        { once: true },
+      );
     }
     mesh.userData.live = true;
     if (live !== index) {
@@ -494,16 +520,14 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
       if (Math.abs(target - angle) < 0.0015) {
         angle = target;
         velocity = 0;
-        mode = "hold";
-        holdUntil = now + (paused || reduced ? 1e15 : 4800);
+        armHold(now);
       }
     } else if (mode === "hold") {
       velocity = 0;
-      if (!paused && !reduced && !holding && now > holdUntil) mode = "idle";
+      if (!paused && !reduced && !holding && now > holdUntil) advance();
     } else if (mode === "idle") {
-      const speed = slot / 9.5;
-      velocity = speed;
-      angle += speed * dt;
+      target = Math.round(angle / slot) * slot;
+      mode = "glide";
     }
     layout();
     if (live >= 0) paintVideo();
@@ -574,7 +598,7 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
         if (Math.abs(rel) < slot * 0.38) onOpen(index);
         else goToIndex(index);
       } else if (!paused && !reduced) {
-        mode = "idle";
+        armHold(performance.now());
       } else {
         target = Math.round(angle / slot) * slot;
         mode = "glide";
@@ -612,7 +636,7 @@ export function mountReelStage(canvas: HTMLCanvasElement, options: Options): Ree
         }
         holdUntil = Infinity;
       } else if (!reduced && !holding && mode === "hold") {
-        holdUntil = performance.now() + 900;
+        armHold(performance.now());
       }
     },
     setHolding(next) {

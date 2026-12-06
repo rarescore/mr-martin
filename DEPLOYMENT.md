@@ -24,3 +24,5 @@ Contact, wholesale, newsletter and notify forms need the matching server-only `M
 
 ## 3D changes
 Stable DPR-aware render buffers, no two-bag per-frame cap, reuse of a single growing WebGL backing buffer, viewport culling, mipmaps/anisotropic filtering, original GLB materials, immediate neighbor model loading, and time-based product rotation. Static product imagery is shown only while the model loads or WebGL is unavailable. The original embedded texture sizes are unchanged (typically 1024x1536; two models 1200x1800). High quality is targeted but cannot be guaranteed on every GPU or browser.
+
+Latest corrections: check Grab a Bag horizontal scrolling at several vertical positions, then open Shop, Articles, About, Contact and a product page from Home with a cold browser cache. Verify that no temporary oversized image appears. Ordinary product loading now waits for the first 3D frame, with a contained still fallback on failure or after 3.5 seconds. These navigation/3D changes passed source regression tests but still require a live preview check.

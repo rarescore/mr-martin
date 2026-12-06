@@ -7,7 +7,7 @@ export const Route = createFileRoute("/shop")({
   head: async () => {
     const base = CANONICAL_ORIGIN;
     const forSale = FLAVORS.filter((flavor) => !flavor.soon);
-    return pageMeta("Shop", "Shop Mr. Martin bags. Salted, unsalted, jumbo, seasoned, and pumpkin seeds.", "/og.jpg", {
+    return pageMeta("Shop", "Shop premium Non-GMO roasted in-shell sunflower seeds from Mr. Martin. Salted, unsalted, jumbo, Alpine, seasoned, and pumpkin seeds. KSA Kosher. Single bags and multi-packs.", "/og.jpg", {
       path: "/shop",
       jsonLd: {
         "@type": "ItemList",

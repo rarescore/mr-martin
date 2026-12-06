@@ -20,6 +20,8 @@ html.wiping #app-shell {
   pointer-events: none;
 }
 
+.page-wipe[hidden] { display: none !important; }
+
 .page-wipe.on {
   pointer-events: auto;
 }
@@ -50,8 +52,10 @@ html.wiping #app-shell {
 .page-wipe .logo {
   position: relative;
   z-index: 1;
-  height: 200px;
+  height: min(200px, 34vh);
   width: auto;
+  max-width: 70vw;
+  object-fit: contain;
   opacity: 0;
   transform: scale(0.8);
   transition:

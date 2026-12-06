@@ -2,8 +2,6 @@ import { useState, type ReactNode } from "react";
 import { CartIcon, SiteMenu, DesktopLinks } from "@/martin/menu";
 import { CartDrawer, useCart } from "@/martin/cart-ui";
 import { SiteFooter } from "./footer";
-import "../martin/page.css";
-import "./site.css";
 
 export function PageShell({
   kicker,

@@ -7,6 +7,10 @@ import { CartProvider } from "@/martin/cart-ui";
 import { CatalogProvider } from "@/martin/catalog";
 import { TrackProvider } from "@/martin/track-ui";
 import appCss from "../styles.css?url";
+import martinCss from "../martin/page.css?url";
+import siteCss from "../site/site.css?url";
+import aboutCss from "../about/page.css?url";
+import wipeCss from "../components/page-wipe.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -18,6 +22,10 @@ export const Route = createRootRoute({
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: martinCss },
+      { rel: "stylesheet", href: siteCss },
+      { rel: "stylesheet", href: aboutCss },
+      { rel: "stylesheet", href: wipeCss },
     ],
   }),
   notFoundComponent: NotFoundPage,

@@ -4,9 +4,6 @@ import { CartIcon, SiteMenu, DesktopLinks } from "@/martin/menu";
 import { CartDrawer, useCart } from "@/martin/cart-ui";
 import { SiteFooter } from "@/site/footer";
 import { FormConsent } from "@/site/consent";
-import "../martin/page.css";
-import "../site/site.css";
-import "./page.css";
 
 const STORY =
   "We believe good snacking should be for everyone. Made with non-GMO sunflower seeds, naturally rich in nutrients and full of flavor, Mr. Martin brings simplicity back to snacking. From road trips and game nights to family gatherings and everyday moments, there's a flavor for every taste and a reason to share.";

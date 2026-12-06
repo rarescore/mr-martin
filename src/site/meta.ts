@@ -5,7 +5,7 @@ export const SITE = "Mr. Martin";
 export const CANONICAL_ORIGIN = "https://mrmartin.com";
 
 export const DEFAULT_DESCRIPTION =
-  "Sunflower seeds from Mr. Martin, Inc. Salted, unsalted, jumbo, seasoned, and pumpkin seeds.";
+  "Premium Non-GMO roasted in-shell sunflower seeds from Mr. Martin, Inc. Salted, unsalted, jumbo, Alpine, seasoned varieties, and pumpkin seeds. KSA Kosher. Available in single bags and multi-packs.";
 
 type Json = Record<string, unknown>;
 

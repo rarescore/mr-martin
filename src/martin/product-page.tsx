@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FLAVORS, PRODUCT_COPY, bagSizes, bagPoster } from "./data";
+import { FLAVORS, PRODUCT_COPY, bagSizes } from "./data";
 import { CartIcon, SiteMenu, DesktopLinks } from "./menu";
 import { withLine } from "./cart";
 import { CartDrawer, useCart } from "./cart-ui";
@@ -8,8 +8,6 @@ import { variantKey } from "./shopify";
 import { noteAdd, useTrack } from "./track-ui";
 import { SiteFooter } from "@/site/footer";
 import { ProductView } from "./product-view";
-import "@/site/site.css";
-import "./page.css";
 
 export function ProductPage({ id }: { id: string }) {
   const flavor = FLAVORS.find((item) => item.id === id);
@@ -48,7 +46,7 @@ export function ProductPage({ id }: { id: string }) {
   const size = sizes?.[Math.max(0, sizeIndex)] ?? sizes?.[0] ?? null;
   const key = variantKey(flavor.id, size?.label, pack.count);
   const quoted = variantPrice(catalog, key);
-  const weight = size?.label ?? ({ "alpine": "8.81 oz", "pumpkin": "7.05 oz", "salted-jumbo": "15.9 oz", "premium-jumbo": "15.9 oz", "premium-jumbo-106": "3.75 oz" } as Record<string, string>)[flavor.id];
+  const weight = size?.label ?? ({ "alpine": "8.81 oz", "pumpkin": "7.05 oz", "salted-jumbo": "5.25 oz", "premium-jumbo": "15.9 oz", "premium-jumbo-106": "3.75 oz" } as Record<string, string>)[flavor.id];
   const available = catalog[key]?.availableForSale === true && quoted !== null;
   const purchaseLabel = available ? "Buy now" : status === "loading" ? "Loading…" : status === "error" ? "Retry price & availability" : catalog[key] ? "Sold out" : "Unavailable";
   const count = lines.reduce((sum, line) => sum + line.qty, 0);
@@ -103,7 +101,7 @@ export function ProductPage({ id }: { id: string }) {
         <div className="product-gallery">
           <div className="product-stage">
             {flavor.model ? (
-              <ProductView url={flavor.model} count={pack.count} name={flavor.name} poster={bagPoster(flavor)} />
+              <ProductView url={flavor.model} count={pack.count} name={flavor.name} />
             ) : (
               <img src={flavor.front} alt={`${flavor.name} bag`} />
             )}

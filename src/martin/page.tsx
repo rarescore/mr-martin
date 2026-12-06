@@ -14,16 +14,15 @@ import {
 import { SiteMenu, CartIcon, DesktopLinks } from "./menu";
 import { SiteFooter } from "@/site/footer";
 import { TradeSection } from "@/site/trade";
-import "@/site/site.css";
 import { SoonNote } from "./soon";
 import { SHELF_REVIEWS } from "./product-social";
 import { ReelCylinder } from "./reel-cylinder";
-import "./page.css";
 
 import { withLine, type Line } from "./cart";
 import { CartDrawer, useCart } from "./cart-ui";
 import { useCatalog, displayPrice, variantPrice } from "./catalog";
 import { variantKey } from "./shopify";
+import { railDockProgress, railPosition } from "./rail-motion";
 import { noteAdd, useTrack } from "./track-ui";
 
 let bagTick = () => {};
@@ -214,13 +213,14 @@ export function MartinPage() {
     let running = true;
     let scrolled = false;
     let flip = { cur: 0, start: 0, seed: 0, lean: 0 };
+    let dock = { cur: 0, at: 0 };
     let flipGoal = 0;
     let lastStep = 0;
     let reveal: { color: string; ink: string; surface: string; type: string; start: number; dur: number } | null = null;
     let poke: { index: number; start: number } | null = null;
     let shopAligned = -1;
-    let shopGate = -1;
-    let cardsHold = false;
+    let railHasControl = false;
+    let expectedScrollLeft: number | null = null;
     let heldInside: { x: number; y: number; h: number } | null = null;
 
     const page = pageRef.current;
@@ -401,86 +401,46 @@ export function MartinPage() {
       goTo(target + (e.key === "ArrowRight" ? 1 : -1));
     }
     window.addEventListener("keydown", onKey);
-    let followCards = false;
-    let centering = 0;
-    let followTimer = 0;
-    const shopOwns = () => {
-      const box = shop!.getBoundingClientRect();
-      const vh = window.innerHeight;
-      return box.top < vh * 0.5 && box.bottom > vh * 0.55;
+    // The horizontal rail owns its own scroll position. Only the offscreen
+    // rail may be pre-aligned to the selected hero flavor.
+    const rail = cardsRef.current;
+    const railVisible = () => {
+      const rect = rail?.getBoundingClientRect();
+      return !!rect && rect.top < window.innerHeight && rect.bottom > 0;
     };
-    const onCardsScroll = () => {
-      if (centering > 0 || !shopOwns()) return;
-      scrolled = true;
-      if (!running) {
-        running = true;
-        raf = requestAnimationFrame(loop);
-      }
-      const scroller = cardsRef.current;
-      if (!scroller) return;
-      followCards = true;
-      window.clearTimeout(followTimer);
-      followTimer = window.setTimeout(() => {
-        if (!shopOwns()) {
-          followCards = false;
-          return;
-        }
-        followCards = false;
-        const dest = Math.round(pos);
-        anim = { from: pos, to: dest, start: performance.now(), dur: 520 };
-        target = dest;
-        scrolled = true;
-        if (!running) {
-          running = true;
-          raf = requestAnimationFrame(loop);
-        }
-      }, 140);
-      const scRect = scroller.getBoundingClientRect();
-      const mid = scroller.scrollLeft + scRect.width / 2;
-      let prevI = 0;
-      let prevC = -Infinity;
-      let nextI = 0;
-      let nextC = Infinity;
-      cardRefs.current.forEach((card, i) => {
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        const center = scroller.scrollLeft + rect.left - scRect.left + rect.width / 2;
-        if (center <= mid && center > prevC) {
-          prevC = center;
-          prevI = i;
-        }
-        if (center >= mid && center < nextC) {
-          nextC = center;
-          nextI = i;
-        }
+    const readRail = () => {
+      if (!rail) return;
+      const rect = rail.getBoundingClientRect();
+      const centers = cardRefs.current.flatMap((card, index) => {
+        if (!card) return [];
+        const bounds = card.getBoundingClientRect();
+        return [{ index, center: rail.scrollLeft + bounds.left - rect.left + bounds.width / 2 }];
       });
-      let frac = prevI;
-      if (nextC < Infinity && prevC > -Infinity && nextI !== prevI) {
-        frac = prevI + (mid - prevC) / (nextC - prevC || 1);
-      } else if (prevC === -Infinity) {
-        frac = nextI;
-      }
-      pos = frac;
-      target = frac;
+      const frac = railPosition(centers, rail.scrollLeft + rect.width / 2);
+      if (frac === null) return;
+      pos = target = frac;
       anim = null;
+      shopAligned = mod(Math.round(frac));
       publish(frac);
     };
-    const onCardsDown = (e: PointerEvent) => {
-      if (cardsRef.current?.contains(e.target as Node)) {
-        cardsHold = true;
-        followCards = true;
+    const claimRail = () => {
+      if (!railVisible()) return;
+      railHasControl = true;
+      poke = null;
+      readRail();
+      onWake();
+    };
+    const onCardsScroll = () => {
+      if (!rail) return;
+      if (expectedScrollLeft !== null && Math.abs(rail.scrollLeft - expectedScrollLeft) < 1.5) {
+        expectedScrollLeft = null;
+        return;
       }
+      expectedScrollLeft = null;
+      claimRail();
     };
-    const onCardsUp = () => {
-      cardsHold = false;
-      window.setTimeout(() => {
-        followCards = false;
-      }, 220);
-    };
-    cardsRef.current?.addEventListener("scroll", onCardsScroll, { passive: true });
-    window.addEventListener("pointerdown", onCardsDown);
-    window.addEventListener("pointerup", onCardsUp);
-    window.addEventListener("pointercancel", onCardsUp);
+    rail?.addEventListener("scroll", onCardsScroll, { passive: true });
+    rail?.addEventListener("pointerdown", claimRail, { passive: true });
 
     const stills = new Map<string, HTMLElement[]>();
     document.querySelectorAll<HTMLElement>("[data-bag-still]").forEach((el) => {
@@ -578,7 +538,6 @@ export function MartinPage() {
         inside.querySelector<HTMLElement>(".pin")?.style.removeProperty("transform");
       }
       const sr = shop.getBoundingClientRect();
-      const shopTop = sr.top;
       const seedT = clamp((pScroll - 0.56) / 0.38, 0, 1);
       const stepIndex = clamp(Math.floor(Math.min(pScroll, 0.78) / 0.195), 0, 3);
       const zoomIn = easeIO(clamp((pScroll - 0.1) / 0.1, 0, 1));
@@ -627,39 +586,40 @@ export function MartinPage() {
         }
       }
 
-      const active = intro ? 0 : mod(Math.round(pos));
       const scroller = cardsRef.current;
+      const railRect = scroller?.getBoundingClientRect();
+      const railBelow = !!railRect && railRect.top >= vh;
+      if (railBelow) railHasControl = false;
+      // A fast vertical scroll can expose the rail while a hero animation is
+      // still running. Stop it before it can change the visible rail selection.
+      if (!railBelow && anim) readRail();
+      const active = intro ? 0 : mod(Math.round(pos));
       const activeCard = cardRefs.current[active];
-      const shopBottom = sr.bottom;
-      const shopNear = shopTop < vh * 1.15 && shopBottom > vh * 0.15;
-      if (
-        scroller &&
-        activeCard &&
-        activeCard.offsetWidth > 2 &&
-        !cardsHold &&
-        !followCards &&
-        (shopAligned !== active || (shopNear && shopGate !== active))
-      ) {
+      if (scroller && activeCard && activeCard.offsetWidth > 2 && railBelow && shopAligned !== active) {
         const scRect = scroller.getBoundingClientRect();
         const cardRect = activeCard.getBoundingClientRect();
-        const delta = cardRect.left - scRect.left;
-        const nextLeft = scroller.scrollLeft + delta - (scRect.width - cardRect.width) / 2;
-        centering += 1;
-        scroller.scrollLeft = Math.max(0, nextLeft);
-        requestAnimationFrame(() => {
-          centering = Math.max(0, centering - 1);
-        });
+        const nextLeft = Math.max(0, Math.min(scroller.scrollWidth - scroller.clientWidth,
+          scroller.scrollLeft + cardRect.left - scRect.left - (scRect.width - cardRect.width) / 2));
+        if (Math.abs(scroller.scrollLeft - nextLeft) > 1) {
+          scroller.scrollLeft = nextLeft;
+          expectedScrollLeft = scroller.scrollLeft;
+        }
         shopAligned = active;
-        if (shopNear) shopGate = active;
       }
-      if (!shopNear) shopGate = -1;
 
       const pkActive = pkRefs.current[active]?.getBoundingClientRect();
       const inBar = inBarRef.current?.getBoundingClientRect();
       const exit = Math.max(0, vh - ir.bottom);
-      const dropT = clamp(exit / (vh * 1.15), 0, 1);
-      const p3 = easeIO(dropT);
-      const docked = p3 >= 0.98;
+      const dropT = railDockProgress(vh, ir.bottom, pkActive && pkActive.height > 2 ? pkActive.top : undefined);
+      const dockDt = Math.min(34, now - (dock.at || now));
+      dock.at = now;
+      if (reduce) dock.cur = dropT;
+      else {
+        dock.cur += (dropT - dock.cur) * (1 - Math.exp(-dockDt / 90));
+        if (Math.abs(dropT - dock.cur) < 0.003) dock.cur = dropT;
+      }
+      const p3 = dock.cur;
+      const docked = railHasControl || p3 >= 0.997;
 
       const fadeOthers = 1 - clamp(p1 * 1.6, 0, 1);
 
@@ -820,19 +780,14 @@ export function MartinPage() {
           y = lerp(lerp(ay, by, e1), cyp, e3);
           h = lerp(lerp(ah, bh, e1), ch, e3);
           if (!reduce) {
-            // Lift into a curved fall, then settle; all offsets reverse with scroll.
             const entryArc = Math.sin(p1 * Math.PI);
-            const dockArc = Math.sin(e3 * Math.PI);
-            x += (entryArc * (narrow ? 18 : 48) - dockArc * (narrow ? 22 : 64));
+            x += entryArc * (narrow ? 18 : 48);
             y += (-entryArc * vh * 0.12 + settle * 16 * e1) * (1 - e3);
           }
           rz = lerp(lerp(arz, brz, e1), crz, e3);
           ry = lerp(lerp(ary, bry, e1), cry, e3);
           rx = lerp(lerp(arx, brx, e1), crx, e3);
-          if (!reduce) {
-            rz += Math.sin(p1 * Math.PI) * 16 - Math.sin(e3 * Math.PI) * 12;
-            rx += Math.sin(e3 * Math.PI) * 8;
-          }
+          if (!reduce) rz += Math.sin(p1 * Math.PI) * 16;
           op = 1;
           if (poke && poke.index === j) {
             const pt = clamp((now - poke.start) / 500, 0, 1);
@@ -842,7 +797,8 @@ export function MartinPage() {
             el.style.width = `${h * ASPECT * sx}px`;
             if (pt >= 1) poke = null;
           }
-          card?.classList.toggle("live", !docked && p3 > 0.90 && !followCards && el.dataset.model === "on");
+          if (p3 > 0.02 && !docked) card?.classList.add("live");
+          else card?.classList.remove("live");
         } else {
           op = aop * fadeOthers;
           card?.classList.remove("live");
@@ -858,19 +814,20 @@ export function MartinPage() {
 
         el.dataset.bagPri = Math.abs(wrapK(j - pos)).toFixed(3);
 
-        const rawW = j === active && poke && !followCards ? Number.parseFloat(el.style.width) || h * ASPECT : h * ASPECT;
-        const rw = Math.round(rawW);
-        const rh = Math.round(h);
-        const tx = Math.round(x - rw / 2);
-        const ty = Math.round(y - rh / 2);
+        const rawW = j === active && poke && !docked ? Number.parseFloat(el.style.width) || h * ASPECT : h * ASPECT;
+        const rw = j === active ? rawW : Math.round(rawW);
+        const rh = j === active ? h : Math.round(h);
+        const tx = j === active ? x - rw / 2 : Math.round(x - rw / 2);
+        const ty = j === active ? y - rh / 2 : Math.round(y - rh / 2);
         el.style.width = `${rw}px`;
         el.style.height = `${rh}px`;
         el.style.opacity = op < 0.01 ? "0" : op.toFixed(3);
         el.style.transform = `perspective(1400px) translate3d(${tx}px, ${ty}px, 0)`;
         el.style.zIndex = String(layer);
-        el.style.pointerEvents = op > 0.45 ? "auto" : "none";
-        el.tabIndex = op > 0.45 ? 0 : -1;
-        el.style.cursor = op > 0.45 ? "pointer" : "default";
+        const interactive = op > 0.45 && dropT === 0 && !docked;
+        el.style.pointerEvents = interactive ? "auto" : "none";
+        el.tabIndex = interactive ? 0 : -1;
+        el.style.cursor = interactive ? "pointer" : "default";
         const model = FLAVORS[j].model;
         inner.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
         if (model) {
@@ -881,9 +838,8 @@ export function MartinPage() {
           const list = stills.get(FLAVORS[j].id);
           if (list) for (const still of list) {
             still.dataset.bagOpacity = "1";
-            still.dataset.cardRender = docked && shopNear ? "on" : "off";
-            still.dataset.rx = docked ? (-(Number(card?.dataset.ty ?? 0) * 8)).toFixed(2) : "0";
-            still.dataset.ry = docked ? (Number(card?.dataset.tx ?? 0) * 8).toFixed(2) : "0";
+            still.dataset.rx = (-(Number(card?.dataset.ty ?? 0) * 8)).toFixed(2);
+            still.dataset.ry = (Number(card?.dataset.tx ?? 0) * 8).toFixed(2);
           }
         }
       }
@@ -960,7 +916,7 @@ export function MartinPage() {
       const heroOn = hr.bottom > 0 && hr.top < vh;
       const flipSettled = Math.abs(flip.cur - flipGoal) < 0.35;
       const moving = Boolean(anim || shelfAnim || reveal || dragging || poke) || !flipSettled;
-      if (moving || heroOn || scrolled || followCards) {
+      if (moving || heroOn || scrolled) {
         scrolled = false;
         raf = requestAnimationFrame(loop);
       } else {
@@ -980,7 +936,6 @@ export function MartinPage() {
     window.addEventListener("pointerdown", onWake);
     window.addEventListener("keydown", onWake);
     document.addEventListener("visibilitychange", onWake);
-    const rail = cardsRef.current;
     rail?.addEventListener("pointermove", onWake, { passive: true });
     rail?.addEventListener("pointerleave", onWake, { passive: true });
 
@@ -993,7 +948,6 @@ export function MartinPage() {
       document.removeEventListener("visibilitychange", onWake);
       rail?.removeEventListener("pointermove", onWake);
       rail?.removeEventListener("pointerleave", onWake);
-      window.clearTimeout(followTimer);
       arc.removeEventListener("pointerdown", onDown);
       arc.removeEventListener("pointermove", onMove);
       arc.removeEventListener("pointerup", finish);
@@ -1006,10 +960,8 @@ export function MartinPage() {
         bag.removeEventListener("click", onBagClick);
       });
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onCardsDown);
-      window.removeEventListener("pointerup", onCardsUp);
-      window.removeEventListener("pointercancel", onCardsUp);
-      cardsRef.current?.removeEventListener("scroll", onCardsScroll);
+      rail?.removeEventListener("pointerdown", claimRail);
+      rail?.removeEventListener("scroll", onCardsScroll);
       document.body.classList.remove("dragging");
     };
   }, []);
@@ -1166,21 +1118,7 @@ export function MartinPage() {
 
       {FLAVORS.map((f, i) => (
         <a className="bag" href={f.soon ? `#${f.id}` : `/product/${f.id}`} key={f.id} data-bag-view={f.model} ref={(n) => { bagRefs.current[i] = n; }}>
-          <div className="bag-inner" ref={(n) => { innerRefs.current[i] = n; }}>
-            {(
-              <>
-                <img
-                  className="face front"
-                  src={bagPoster(f)}
-                  alt={`${f.name} sunflower seeds`}
-                  decoding="async"
-                  loading={i < 3 ? "eager" : "lazy"}
-                  fetchPriority="auto"
-                />
-                <img className="face back" src={f.back} alt={`${f.name}, back of the bag`} loading="lazy" decoding="async" />
-              </>
-            )}
-          </div>
+          <div className="bag-inner" ref={(n) => { innerRefs.current[i] = n; }} />
           <span className="zip" aria-hidden="true">
             <i className="zip-mouth" />
             <i className="zip-seam" />
@@ -1299,7 +1237,7 @@ export function MartinPage() {
                 </h3>
                 <div className="pk">
                   <a href={f.soon ? `#${f.id}` : `/product/${f.id}`} ref={(n) => { pkRefs.current[i] = n; }}>
-                    <img src={bagPoster(f)} alt={`${f.name} bag`} loading="lazy" decoding="async" data-bag-view={f.model} data-bag-still={f.id} />
+                    <img alt="" data-bag-view={f.model} data-bag-still={f.id} data-card-render="on" />
                   </a>
                 </div>
                 {f.soon ? (

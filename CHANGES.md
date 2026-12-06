@@ -10,3 +10,18 @@ Based on Mr-Martin-Vercel-Clean-3D.zip. Product and contact redesigns use the ex
 
 ## Verification
 23 Node tests passed (including four new pack arrangement tests); all TS/TSX source files passed a syntax-transpilation check, edited CSS parsed successfully. No full Vite build or integrated browser/GPU test was possible because npm registry DNS access is blocked in this environment. Live Shopify prices, checkout and form delivery remain unverified. Reuse the Vercel environment variables already configured, then deploy a preview and check both desktop and mobile at browser zoom 100%. The source does not contain Shopify tokens or production credentials.
+
+## Grab a Bag carousel follow-up
+
+- Replaced the fixed 98% vertical handoff with actual card-slot geometry.
+- Removed visible-rail recentering, the narrow viewport ownership gate, and delayed forced rounding.
+- The homepage rail scrolls freely in either direction without mandatory snapping. Card models render within their own scrolling slots and floating models cannot intercept shopping controls during the drop.
+- No changes to models, product pages, contact design, Shopify mappings or configuration.
+- Added regression tests for vertical handoff at multiple viewport heights and continuous horizontal selection.
+
+## Page-navigation image flash follow-up
+
+- Root head links all route layout styles before first paint; removed redundant route-local style imports.
+- The shared page wipe is hidden natively until intentionally started, even with CSS unavailable, and its artwork retains its aspect ratio.
+- Product viewers reserve the final stage during ordinary 3D loading, showing a contained 2D fallback only for a model/WebGL failure or after 3.5 seconds without a frame. The ready canvas replaces it immediately.
+- Added source regression checks; no live browser reproduction of the reported flash was available.

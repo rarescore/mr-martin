@@ -66,13 +66,15 @@ function sharpen(root: Object3D, maxAniso: number) {
 }
 
 
-export function ProductView({ url, count, name, poster }: { url: string; count: number; name: string; poster: string }) {
+export function ProductView({ url, count, name }: { url: string; count: number; name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [readyKey, setReadyKey] = useState("");
+  const [failedUrl, setFailedUrl] = useState("");
   const packRef = useRef(count);
   const changePack = useRef<((next: number) => void) | null>(null);
   useEffect(() => { packRef.current = count; changePack.current?.(count); }, [count]);
   const renderKey = `${url}|${count}`;
+  const isReady = readyKey === renderKey;
   const label =
     count === 1 ? `${name}. Drag to look around the bag.` : `${count} bags of ${name}. Drag to look around.`;
 
@@ -80,10 +82,11 @@ export function ProductView({ url, count, name, poster }: { url: string; count: 
     const canvas = canvasRef.current;
     if (!canvas) return;
     setReadyKey("");
+    setFailedUrl("");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let renderer: WebGLRenderer;
     try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); }
-    catch { return; }
+    catch { setFailedUrl(url); return; }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(3, Math.max(2, window.devicePixelRatio || 1)));
@@ -188,8 +191,8 @@ export function ProductView({ url, count, name, poster }: { url: string; count: 
       dragging = false;
     }
 
-    function onLost(event: Event) { event.preventDefault(); lost = true; published = false; cancelAnimationFrame(frame); setReadyKey(""); }
-    function onRestored() { if (dead) return; lost = false; lastFrame = 0; dirty = true; fit(); if (rig.children.length) loop(); }
+    function onLost(event: Event) { event.preventDefault(); lost = true; published = false; cancelAnimationFrame(frame); setReadyKey(""); setFailedUrl(url); }
+    function onRestored() { if (dead) return; lost = false; setFailedUrl(""); lastFrame = 0; dirty = true; fit(); if (rig.children.length) loop(); }
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
     canvas.addEventListener("pointerdown", onDown);
@@ -230,7 +233,7 @@ export function ProductView({ url, count, name, poster }: { url: string; count: 
         loop();
       })
       .catch(() => {
-        if (!dead) setReadyKey("");
+        if (!dead) { setReadyKey(""); setFailedUrl(url); }
       });
 
     return () => {
@@ -252,9 +255,9 @@ export function ProductView({ url, count, name, poster }: { url: string; count: 
 
   return (
     <div className="product-view">
-      {readyKey !== renderKey && <div className="product-model-fallback" style={{gridTemplateRows: `repeat(${Math.ceil(count / (count === 1 ? 1 : count === 12 ? 4 : 3))}, minmax(0, 1fr))`, gridTemplateColumns: `repeat(${count === 1 ? 1 : count === 12 ? 4 : 3}, minmax(0, 1fr))`}}>{Array.from({length: count}, (_, i) => <img key={i} src={poster} alt={i === 0 ? name : ""} />)}</div>}
-      <canvas ref={canvasRef} aria-label={label} style={{ visibility: readyKey === renderKey ? "visible" : "hidden" }} />
-      {readyKey === renderKey && <p className="product-view-hint">{count === 1 ? "Drag to rotate" : `${count} bags`}</p>}
+      {!isReady && <div className="product-model-loading" role="status">{failedUrl === url ? "The bag is still loading." : "Loading product…"}</div>}
+      <canvas ref={canvasRef} aria-label={label} style={{ visibility: isReady ? "visible" : "hidden" }} />
+      {isReady && <p className="product-view-hint">{count === 1 ? "Drag to rotate" : `${count} bags`}</p>}
     </div>
   );
 }

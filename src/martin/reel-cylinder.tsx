@@ -103,6 +103,11 @@ export function ReelCylinder({ reels }: { reels: readonly Reel[] }) {
       <div className="reel-foot">
         <p className="reel-now">
           <span>{current.label}</span>
+          {current.productId ? (
+            <a href={`/product/${current.productId}`}>{current.shop}</a>
+          ) : current.shop ? (
+            <em>{current.shop}</em>
+          ) : null}
         </p>
         <button
           type="button"
@@ -110,7 +115,7 @@ export function ReelCylinder({ reels }: { reels: readonly Reel[] }) {
           aria-pressed={paused}
           onClick={() => setPaused((value) => !value)}
         >
-          {paused ? "Play rotation" : "Pause rotation"}
+          {paused ? "Play" : "Pause"}
         </button>
       </div>
       {opened ? (

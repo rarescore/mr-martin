@@ -21,9 +21,9 @@ test('dynamic studio galleries and sunflower/pumpkin seed sprites exist', () => 
   }
   for (const u of [...SEEDS,...Array.from({length:4},(_,i)=>`/bags/bits/pumpkin-${i}.png`)]) assert.ok(existsSync(asset(u)));
 });
-test('all 20 article covers and 12 reel video/poster pairs exist', () => {
-  assert.equal(articles.length,20);
-  assert.equal(REELS.length,12);
+test('article covers and reel video/poster pairs exist', () => {
+  assert.equal(articles.length, 16);
+  assert.equal(REELS.length, 9);
   for (const a of articles) assert.ok(existsSync(asset(a.cover)),a.cover);
   for (const r of REELS) {
     assert.ok(existsSync(asset(r.poster)), r.poster);

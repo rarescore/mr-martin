@@ -12,7 +12,7 @@ export const Route = createFileRoute("/product/$id")({
     const flavor = FLAVORS.find((item) => item.id === params.id);
     if (!flavor || flavor.soon) return pageMeta("Shop", undefined, "/og.jpg", { path: "/shop" });
     const image = flavor.front.split("?")[0];
-    const description = `${flavor.name} sunflower seeds. ${flavor.line} From Mr. Martin, Inc.`;
+    const description = `${flavor.name} by Mr. Martin. ${flavor.line}. Grade 1 in-shell sunflower seeds. Non-GMO, KSA Kosher. Available in multiple pack sizes.`;
     const base = CANONICAL_ORIGIN;
     const path = `/product/${flavor.id}`;
     const url = base ? `${base}${path}` : path;

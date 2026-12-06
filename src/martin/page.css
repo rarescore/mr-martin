@@ -368,8 +368,12 @@ body.dragging .arc {
   border-bottom: 5px solid transparent;
 }
 
-img[data-bag-view][data-model="on"],
-img[data-bag-view][data-bag-opacity="0"] { opacity: 0; }
+.bag[data-bag-view] > .bag-inner,
+.bag[data-bag-view]:not([data-model="on"])::after,
+.bag[data-bag-view]:not([data-model="on"]) .zip,
+img[data-bag-view] {
+  visibility: hidden;
+}
 
 .bag-stage {
   position: absolute;
@@ -404,6 +408,7 @@ img[data-bag-view][data-bag-opacity="0"] { opacity: 0; }
   pointer-events: none;
   transform-origin: center center;
   transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .bag-spin {
@@ -751,7 +756,8 @@ img[data-bag-view][data-bag-opacity="0"] { opacity: 0; }
   gap: 32px;
   padding: 0 max(28px, calc((100vw - min(64vw, 520px)) / 2)) 56px;
   scroll-padding-inline: max(28px, calc((100vw - min(64vw, 520px)) / 2));
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: none;
+  overscroll-behavior-x: contain;
 }
 
 .page:not(.shop-page) .card,
@@ -976,6 +982,10 @@ html.mm-seen #loader { display: none !important; }
 }
 
 .card.live .pk img {
+  visibility: hidden;
+}
+
+.page:not(.shop-page) .pk img[data-model="on"] {
   visibility: hidden;
 }
 
@@ -2477,7 +2487,7 @@ html.mm-seen #loader { display: none !important; }
   left: -8%;
   width: 116%;
   top: 0;
-  bottom: 58px;
+  bottom: 92px;
   outline: none;
 }
 
@@ -2505,7 +2515,6 @@ html.mm-seen #loader { display: none !important; }
 }
 
 .reel-now { margin: 0; }
-.reel-now a { color: inherit; text-decoration: none; }
 .reel-now span {
   display: block;
   font-family: var(--font-display);
@@ -2515,6 +2524,18 @@ html.mm-seen #loader { display: none !important; }
   text-transform: none;
   color: inherit;
 }
+.reel-now a,
+.reel-now em {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: inherit;
+}
+.reel-now a { text-decoration: underline; text-underline-offset: 3px; }
 
 .reel-pause {
   border: 0;
@@ -2571,7 +2592,7 @@ html.mm-seen #loader { display: none !important; }
 @media (max-width: 900px) {
   .reels-head { padding-top: 88px; }
   .reels h2 { font-size: clamp(28px, 7.4vw, 40px); }
-  .reel-stage { left: -14%; width: 128%; bottom: 70px; }
+  .reel-stage { left: -14%; width: 128%; bottom: 104px; }
 }
 
 .page .reviews {
@@ -3135,3 +3156,7 @@ html.mm-seen #loader { display: none !important; }
 }
 
 @media (max-width: 819px) { .product-folds .desktop-story { display: none; } }
+
+/* Route-safe 3D loading: reserve the final stage; never stretch a temporary poster. */
+.product-model-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: inherit; font-size: 14px; opacity: .55; }
+.product-model-fallback img { aspect-ratio: auto 867 / 1400; object-fit: contain; object-position: center; max-width: 100%; max-height: 100%; }
