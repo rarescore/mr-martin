@@ -1,0 +1,74 @@
+[
+  {
+    "file": "alfredo-garlic.glb",
+    "height_mm": 210.0,
+    "top_width_mm": 132.9,
+    "max_depth_mm": 54.0,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "alpine-salted.glb",
+    "height_mm": 240.0,
+    "top_width_mm": 151.9,
+    "max_depth_mm": 61.7,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "chili-lime.glb",
+    "height_mm": 210.0,
+    "top_width_mm": 132.9,
+    "max_depth_mm": 54.0,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "chili-pineapple.glb",
+    "height_mm": 210.0,
+    "top_width_mm": 132.9,
+    "max_depth_mm": 54.0,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "creamy-ranch.glb",
+    "height_mm": 210.0,
+    "top_width_mm": 132.9,
+    "max_depth_mm": 54.0,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "premium-jumbo-106g.glb",
+    "height_mm": 185.0,
+    "top_width_mm": 117.1,
+    "max_depth_mm": 47.5,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "pumpkin-seeds.glb",
+    "height_mm": 230.0,
+    "top_width_mm": 145.6,
+    "max_depth_mm": 59.1,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "striped-salted.glb",
+    "height_mm": 210.0,
+    "top_width_mm": 132.9,
+    "max_depth_mm": 54.0,
+    "triangles": 28160,
+    "watertight": true
+  },
+  {
+    "file": "striped-unsalted.glb",
+    "height_mm": 210.0,
+    "top_width_mm": 132.9,
+    "max_depth_mm": 54.0,
+    "triangles": 28160,
+    "watertight": true
+  }
+]

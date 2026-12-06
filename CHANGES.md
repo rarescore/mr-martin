@@ -1,0 +1,12 @@
+# Desktop redesign and rendering corrections
+
+Based on Mr-Martin-Vercel-Clean-3D.zip. Product and contact redesigns use the existing type family, product palettes, routes and assets. Product desktop changes apply at 820 CSS pixels and above; contact desktop changes use the previous 801px breakpoint. The welcome banner is removed at every viewport, and the 3D and navigation fixes also apply on mobile.
+
+- Shared 3D stage renders card-owned canvases once the homepage transition docks, eliminating competing floating overlays. Side-model brightness dimming removed. The card rail uses real client rectangles for centering, and hidden floating models cannot intercept clicks or tab focus.
+- Desktop PDPs: unboxed product display, 2x2 pack buttons, live price, purchase button, product-details and ingredients accordions. Selecting a pack reuses the WebGL renderer and loads exactly 1, 3, 6 or 12 clones. Multi-pack previews use non-overlapping rows. Static fallback remains if WebGL is unavailable. Product pages distinguish known out-of-stock variants from connection errors and unmapped variants. Retry does not create a cart. No prices or availability were invented.
+- Desktop wholesale section sizes to content with a normal-scroll fallback on short viewports or if content exceeds the viewport; heading and form no longer rely on centering an oversized flex column inside a clipped viewport.
+- Desktop contact page: navy information panel, cream form panel, same font (no decorative arrow or mixed italic styling); existing form submission, validation, consent and mobile layout retained.
+- Corrected swapped salted/unsalted labels for the green 450g and blue 106g Jumbo models using the Shopify screenshot and package reference; internal keys and variant IDs unchanged. Confirm exact packaging and ingredient statements with the manufacturer.
+
+## Verification
+23 Node tests passed (including four new pack arrangement tests); all TS/TSX source files passed a syntax-transpilation check, edited CSS parsed successfully. No full Vite build or integrated browser/GPU test was possible because npm registry DNS access is blocked in this environment. Live Shopify prices, checkout and form delivery remain unverified. Reuse the Vercel environment variables already configured, then deploy a preview and check both desktop and mobile at browser zoom 100%. The source does not contain Shopify tokens or production credentials.

@@ -1,0 +1,26 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ShopPage } from "@/martin/shop-page";
+import { FLAVORS } from "@/martin/data";
+import { pageMeta, CANONICAL_ORIGIN } from "@/site/meta";
+
+export const Route = createFileRoute("/shop")({
+  head: async () => {
+    const base = CANONICAL_ORIGIN;
+    const forSale = FLAVORS.filter((flavor) => !flavor.soon);
+    return pageMeta("Shop", "Shop Mr. Martin bags. Salted, unsalted, jumbo, seasoned, and pumpkin seeds.", "/og.jpg", {
+      path: "/shop",
+      jsonLd: {
+        "@type": "ItemList",
+        name: "Mr. Martin bags",
+        numberOfItems: forSale.length,
+        itemListElement: forSale.map((flavor, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: flavor.name,
+          url: base ? `${base}/product/${flavor.id}` : `/product/${flavor.id}`,
+        })),
+      },
+    });
+  },
+  component: ShopPage,
+});
