@@ -2882,19 +2882,26 @@ html.mm-seen #loader { display: none !important; }
   .page:not(.shop-page) .card h3 { font-size: clamp(24px, 6.5vw, 32px); }
 }
 
-/* Bag weights are fixed; give the reclaimed row to the product. */
+/* Jumbo bags with two weights keep a size row. Everything else stays compact. */
 .page:not(.shop-page) .card,
 .page:not(.shop-page) .card[data-paper="true"],
 .page:not(.shop-page) .card[data-tone="ink"] {
   grid-template-rows: 72px minmax(0, 1fr) 44px 66px;
 }
+.page:not(.shop-page) .card:has(.oz),
+.page:not(.shop-page) .card[data-paper="true"]:has(.oz),
+.page:not(.shop-page) .card[data-tone="ink"]:has(.oz) {
+  grid-template-rows: 72px minmax(0, 1fr) 40px 44px 66px;
+}
 .page:not(.shop-page) .sizes { grid-row: 3; }
 .page:not(.shop-page) .buy-row { grid-row: 4; }
+.page:not(.shop-page) .card:has(.oz) .oz { grid-row: 3; margin-top: 0; align-self: center; }
+.page:not(.shop-page) .card:has(.oz) .sizes { grid-row: 4; }
+.page:not(.shop-page) .card:has(.oz) .buy-row { grid-row: 5; }
 
 @media (max-width: 819px) {
   .nav { padding-inline: max(14px, env(safe-area-inset-left)); }
   .menu-btn, .cart-btn, .menu-close, .auto { min-width: 44px; min-height: 44px; }
-  .sizes button, .product-thumbs button { min-width: 44px; min-height: 44px; }
   .menu-sheet { overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   .page:not(.shop-page) .shop { height: max(680px, 100svh); min-height: 0; }
   .page:not(.shop-page) .card,
@@ -2902,6 +2909,12 @@ html.mm-seen #loader { display: none !important; }
   .page:not(.shop-page) .card[data-tone="ink"] {
     grid-template-rows: 64px minmax(240px, 1fr) 48px 72px;
   }
+  .page:not(.shop-page) .card:has(.oz),
+  .page:not(.shop-page) .card[data-paper="true"]:has(.oz),
+  .page:not(.shop-page) .card[data-tone="ink"]:has(.oz) {
+    grid-template-rows: 64px minmax(220px, 1fr) 40px 48px 72px;
+  }
+  .sizes button, .oz button, .product-thumbs button { min-width: 44px; min-height: 44px; }
   .cards { overscroll-behavior-x: contain; }
   .shop-page .shop { padding-top: 96px; }
   .shop-page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 16px; gap: 12px; }

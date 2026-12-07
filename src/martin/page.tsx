@@ -10,6 +10,7 @@ import {
   mod,
   bagPoster,
   bagSizes,
+  sizeToken,
 } from "./data";
 import { SiteMenu, CartIcon, DesktopLinks } from "./menu";
 import { SiteFooter } from "@/site/footer";
@@ -136,6 +137,7 @@ export function MartinPage() {
   const [nav, setNav] = useState("flavors");
   const [tone, setTone] = useState<"light" | "ink">("light");
   const [pick, setPick] = useState(() => FLAVORS.map(() => 0));
+  const [oz, setOz] = useState(() => FLAVORS.map(() => 0));
   const [lines, setLines] = useCart();
   const track = useTrack();
   const { catalog, status } = useCatalog();
@@ -1034,8 +1036,8 @@ export function MartinPage() {
     const f = FLAVORS[index];
     if (f.soon) return;
     const pack = f.packs[pick[index]] ?? f.packs[0];
-    const size = bagSizes(f.id)?.[0] ?? null;
-    const key = variantKey(f.id, size?.label, pack.count);
+    const size = bagSizes(f.id)?.[oz[index]] ?? bagSizes(f.id)?.[0] ?? null;
+    const key = variantKey(f.id, sizeToken(size), pack.count);
     const price = variantPrice(catalog, key);
     if (price === null || !catalog[key]?.availableForSale) return;
     const from = pkRefs.current[index];
@@ -1198,8 +1200,8 @@ export function MartinPage() {
           {FLAVORS.map((f, i) => {
             const pack = f.packs[pick[i]] ?? f.packs[0];
             const sizes = bagSizes(f.id);
-            const size = sizes?.[0] ?? null;
-            const key = variantKey(f.id, size?.label, pack.count);
+            const size = sizes?.[oz[i]] ?? sizes?.[0] ?? null;
+            const key = variantKey(f.id, sizeToken(size), pack.count);
             const price = variantPrice(catalog, key);
             return (
               <article
@@ -1245,6 +1247,21 @@ export function MartinPage() {
                 ) : (
                   <>
                 
+                {sizes && sizes.length > 1 ? (
+                  <div className="oz" role="group" aria-label={`${f.name} bag size`}>
+                    {sizes.map((item, sizeIndex) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        data-on={oz[i] === sizeIndex}
+                        aria-pressed={oz[i] === sizeIndex}
+                        onClick={() => setOz((prev) => prev.map((v, idx) => (idx === i ? sizeIndex : v)))}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="sizes" role="group" aria-label={`${f.name} pack size`}>
                   {f.packs[0]?.count === 1 ? (
                     <div className="size-one">

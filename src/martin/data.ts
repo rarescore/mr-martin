@@ -1,6 +1,6 @@
 export type Pack = { count: number; price: number; label: string; note: string; best?: boolean };
 
-export type BagSize = { label: string; grams: string; unit: number };
+export type BagSize = { label: string; grams: string; unit: number; token?: string };
 
 export function bagPoster(flavor: { id: string; front: string; model?: string }) {
   return flavor.model ? `/bags/stills/${flavor.id}.webp` : flavor.front;
@@ -10,7 +10,24 @@ export function bagSizes(id: string): BagSize[] | null {
   if (id === "salted" || id === "unsalted") {
     return [{ label: "5.25 oz", grams: "149 g", unit: 8.99 }];
   }
+  if (id === "salted-jumbo") {
+    return [
+      { label: "15.9 oz", grams: "450 g", unit: 12.99, token: "bag" },
+      { label: "5.25 oz", grams: "149 g", unit: 12.99 },
+    ];
+  }
+  if (id === "premium-jumbo") {
+    return [
+      { label: "15.9 oz", grams: "450 g", unit: 14.99, token: "bag" },
+      { label: "5.25 oz", grams: "149 g", unit: 14.99 },
+    ];
+  }
   return null;
+}
+
+export function sizeToken(size: BagSize | null | undefined) {
+  if (!size) return undefined;
+  return size.token ?? size.label;
 }
 
 export function sizedPrice(base: number, packPrice: number, unit: number) {
@@ -98,7 +115,7 @@ export const FLAVORS: Flavor[] = [
   },
   {
     id: "salted-jumbo",
-    name: "Premium Jumbo",
+    name: "SALTED",
     num: "04",
     color: "#D5E8F2",
     paper: "#D5E8F2",
@@ -108,9 +125,9 @@ export const FLAVORS: Flavor[] = [
     front: "/bags/salted-jumbo-front.webp",
     back: "/bags/salted-jumbo-front.webp",
     model: "/models/bags/premium-jumbo-blue-450g.glb",
-    line: "Salted, Striped Bigger",
+    line: "Premium Jumbo",
     packs: [
-      { count: 1, price: 12.99, label: "One bag", note: "5.25 oz" },
+      { count: 1, price: 12.99, label: "One bag", note: "15.9 oz" },
       { count: 3, price: 36.99, label: "Three bags", note: "The desk stash" },
       { count: 6, price: 69.99, label: "Six bags", note: "The week" },
       { count: 12, price: 129.99, label: "The case", note: "12 bags", best: true },
@@ -118,7 +135,7 @@ export const FLAVORS: Flavor[] = [
   },
   {
     id: "premium-jumbo",
-    name: "Jumbo Natural",
+    name: "UNSALTED",
     num: "05",
     color: "#DAD2C6",
     paper: "#DAD2C6",
@@ -128,7 +145,7 @@ export const FLAVORS: Flavor[] = [
     front: "/bags/premium-jumbo-front.webp",
     back: "/bags/premium-jumbo-front.webp",
     model: "/models/bags/premium-jumbo-green-450g.glb",
-    line: "Roasted Striped Seeds",
+    line: "Premium Jumbo",
     packs: [
       { count: 1, price: 14.99, label: "One bag", note: "15.9 oz" },
       { count: 3, price: 39.99, label: "Three bags", note: "The desk stash" },
@@ -313,12 +330,12 @@ export const BAG_CALLS: Record<string, BagCall[]> = {
     ...CERTS,
   ],
   "salted-jumbo": [
-    { title: "5.25 oz / 149 g", body: "Front of the bag: salted and roasted, striped bigger." },
+    { title: "SALTED", body: "Blue bag. 15.9 oz (450 g), or 5.25 oz (149 g)." },
     { title: "Premium Jumbo", body: "In-shell sunflower seeds. Non-GMO and KSA marks are on the bag." },
     ...CERTS,
   ],
   "premium-jumbo": [
-    { title: "15.9 oz / 450 g", body: "Front of the bag: roasted, striped bigger." },
+    { title: "UNSALTED", body: "Green bag. 15.9 oz (450 g), or 5.25 oz (149 g)." },
     { title: "In-shell", body: "Roasted striped sunflower seeds. Read the finished bag for the nutrition panel." },
     ...CERTS,
   ],
@@ -388,7 +405,7 @@ export const REELS: Reel[] = [
     href: "https://www.instagram.com/p/DWutSR7JFaC/",
     label: "Booth with the bags",
     productId: "premium-jumbo",
-    shop: "Shop · 15.9 oz",
+    shop: "Shop · Unsalted",
   },
   {
     id: "match",
@@ -398,7 +415,7 @@ export const REELS: Reel[] = [
     href: "https://www.instagram.com/p/DaOtumauFAP/",
     label: "Match day",
     productId: "salted-jumbo",
-    shop: "Shop · 5.25 oz",
+    shop: "Shop · Salted",
   },
   {
     id: "market",
@@ -408,7 +425,7 @@ export const REELS: Reel[] = [
     href: "https://www.instagram.com/p/DY-n7AySlF1/",
     label: "Market booth",
     productId: "salted-jumbo",
-    shop: "Shop · 5.25 oz",
+    shop: "Shop · Salted",
   },
   {
     id: "ginifest",
@@ -428,7 +445,7 @@ export const REELS: Reel[] = [
     href: "https://www.instagram.com/mr__martin_/",
     label: "Hollywood Boulevard",
     productId: "salted-jumbo",
-    shop: "Shop · 5.25 oz",
+    shop: "Shop · Salted",
   },
   {
     id: "event-box",
@@ -438,7 +455,7 @@ export const REELS: Reel[] = [
     href: "https://www.instagram.com/mr__martin_/",
     label: "Opening the box",
     productId: "salted-jumbo",
-    shop: "Shop · 5.25 oz",
+    shop: "Shop · Salted",
   },
   {
     id: "chili",
@@ -502,15 +519,15 @@ export const PRODUCT_COPY: Record<string, { story: string; more: string; notes: 
     inBag: "Sunflower seeds, sea salt.",
   },
   "salted-jumbo": {
-    story: "Premium Jumbo. The front of this bag says salted and roasted, striped bigger, 5.25 oz (149 g). Non-GMO Project Verified and KSA Kosher.",
-    more: "In-shell sunflower seeds. The front is labeled salted and roasted. Nutrition stays on the bag.",
-    notes: ["5.25 oz / 149 g", "Labeled salted", "Striped bigger", "Non-GMO, KSA Kosher"],
+    story: "Premium Jumbo, salted. Blue bag. 15.9 oz (450 g) or 5.25 oz (149 g). Non-GMO Project Verified and KSA Kosher.",
+    more: "In-shell sunflower seeds. Choose the 15.9 oz bag or the 5.25 oz bag. Nutrition stays on the bag you buy.",
+    notes: ["15.9 oz or 5.25 oz", "Salted", "Blue bag", "Non-GMO, KSA Kosher"],
     inBag: "See the finished bag. This page does not repeat a nutrition panel for this bag.",
   },
   "premium-jumbo": {
-    story: "Premium Jumbo. The front of this bag says roasted sunflower seeds, striped bigger, 15.9 oz (450 g). Non-GMO Project Verified and KSA Kosher.",
-    more: "In-shell roasted sunflower seeds in the 15.9 oz pouch. Nutrition stays on the bag.",
-    notes: ["15.9 oz / 450 g", "Labeled roasted", "Striped bigger", "Non-GMO, KSA Kosher"],
+    story: "Premium Jumbo, unsalted. Green bag. 15.9 oz (450 g) or 5.25 oz (149 g). Non-GMO Project Verified and KSA Kosher.",
+    more: "In-shell roasted sunflower seeds. Choose the 15.9 oz bag or the 5.25 oz bag. Nutrition stays on the bag you buy.",
+    notes: ["15.9 oz or 5.25 oz", "Unsalted", "Green bag", "Non-GMO, KSA Kosher"],
     inBag: "See the finished bag for ingredients and the nutrition panel.",
   },
   "premium-jumbo-106": {

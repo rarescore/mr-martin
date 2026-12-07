@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FLAVORS, PRODUCT_COPY, bagSizes } from "./data";
+import { FLAVORS, PRODUCT_COPY, bagSizes, sizeToken } from "./data";
 import { CartIcon, SiteMenu, DesktopLinks } from "./menu";
 import { withLine } from "./cart";
 import { CartDrawer, useCart } from "./cart-ui";
@@ -44,9 +44,9 @@ export function ProductPage({ id }: { id: string }) {
   const pack = flavor.packs[pick] ?? flavor.packs[0];
   const sizes = bagSizes(flavor.id);
   const size = sizes?.[Math.max(0, sizeIndex)] ?? sizes?.[0] ?? null;
-  const key = variantKey(flavor.id, size?.label, pack.count);
+  const key = variantKey(flavor.id, sizeToken(size), pack.count);
   const quoted = variantPrice(catalog, key);
-  const weight = size?.label ?? ({ "alpine": "8.81 oz", "pumpkin": "7.05 oz", "salted-jumbo": "5.25 oz", "premium-jumbo": "15.9 oz", "premium-jumbo-106": "3.75 oz" } as Record<string, string>)[flavor.id];
+  const weight = size?.label ?? ({ "alpine": "8.81 oz", "pumpkin": "7.05 oz", "salted-jumbo": "15.9 oz", "premium-jumbo": "15.9 oz", "premium-jumbo-106": "3.75 oz" } as Record<string, string>)[flavor.id];
   const available = catalog[key]?.availableForSale === true && quoted !== null;
   const purchaseLabel = available ? "Buy now" : status === "loading" ? "Loading…" : status === "error" ? "Retry price & availability" : catalog[key] ? "Sold out" : "Unavailable";
   const count = lines.reduce((sum, line) => sum + line.qty, 0);
@@ -125,11 +125,25 @@ export function ProductPage({ id }: { id: string }) {
             ))}
           </ul>
 
-          {sizes && sizes.length > 1 ? <label className="product-size-label">Bag size <select value={sizeIndex < 0 ? 0 : sizeIndex} onChange={e => setSizeIndex(Number(e.target.value))}>{sizes.map((item, i) => <option key={item.label} value={i}>{item.label} / {item.grams}</option>)}</select></label> : null}
+          {sizes && sizes.length > 1 ? (
+            <div className="oz" role="group" aria-label={`${flavor.name} bag size`}>
+              {sizes.map((item, i) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  data-on={(sizeIndex < 0 ? 0 : sizeIndex) === i}
+                  aria-pressed={(sizeIndex < 0 ? 0 : sizeIndex) === i}
+                  onClick={() => setSizeIndex(i)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <p className="pack-label">Choose your pack</p>
           <div className="pack-options" role="radiogroup" aria-label={`${flavor.name} options`}>
             {flavor.packs.map((item, index) => {
-              const itemKey = variantKey(flavor.id, size?.label, item.count);
+              const itemKey = variantKey(flavor.id, sizeToken(size), item.count);
               const cost = variantPrice(catalog, itemKey);
               const short = item.count === 1 ? "1 bag" : `${item.count} bags`;
               return (

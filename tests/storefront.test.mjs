@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { FLAVORS, REELS, SEEDS, PRODUCT_COPY, bagSizes, sizedPrice } from '../src/martin/data.ts';
+import { FLAVORS, REELS, SEEDS, PRODUCT_COPY, bagSizes, sizeToken, sizedPrice } from '../src/martin/data.ts';
 import { withLine, readCart, writeCart } from '../src/martin/cart.ts';
 const asset = (url) => new URL('../public' + url.split('?')[0], import.meta.url);
 const articles = JSON.parse(readFileSync(new URL('../src/site/articles.json', import.meta.url), 'utf8'));
@@ -50,5 +50,9 @@ test('model manifest contains no orphan files', () => {
 test('pricing helpers retain existing behavior', () => {
   assert.equal(bagSizes('salted').length,1);assert.equal(bagSizes('salted')[0].label,'5.25 oz');
   assert.equal(bagSizes('unsalted').length,1);assert.equal(bagSizes('unsalted')[0].label,'5.25 oz');
+  assert.deepEqual(bagSizes('salted-jumbo').map(s=>s.label),['15.9 oz','5.25 oz']);
+  assert.deepEqual(bagSizes('premium-jumbo').map(s=>s.label),['15.9 oz','5.25 oz']);
+  assert.equal(sizeToken(bagSizes('salted-jumbo')[0]),'bag');
+  assert.equal(sizeToken(bagSizes('premium-jumbo')[1]),'5.25 oz');
   assert.equal(bagSizes('pumpkin'),null);assert.equal(sizedPrice(8.99,8.99,14.99),14.99);
 });

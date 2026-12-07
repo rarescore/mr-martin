@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FLAVORS, bagPoster, bagSizes } from "./data";
+import { FLAVORS, bagPoster, bagSizes, sizeToken } from "./data";
 import { CartIcon, SiteMenu, DesktopLinks } from "./menu";
 import { withLine } from "./cart";
 import { CartDrawer, useCart } from "./cart-ui";
@@ -13,6 +13,7 @@ export function ShopPage() {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(() => FLAVORS.map(() => 0));
+  const [oz, setOz] = useState(() => FLAVORS.map(() => 0));
   const [lines, setLines] = useCart();
   const track = useTrack();
   const { catalog, status } = useCatalog();
@@ -23,8 +24,8 @@ export function ShopPage() {
     const flavor = FLAVORS[index];
     if (flavor.soon) return;
     const pack = flavor.packs[pick[index]] ?? flavor.packs[0];
-    const size = bagSizes(flavor.id)?.[0] ?? null;
-    const key = variantKey(flavor.id, size?.label, pack.count);
+    const size = bagSizes(flavor.id)?.[oz[index]] ?? bagSizes(flavor.id)?.[0] ?? null;
+    const key = variantKey(flavor.id, sizeToken(size), pack.count);
     const price = variantPrice(catalog, key);
     if (price === null || !catalog[key]?.availableForSale) return;
     setLines((prev) =>
@@ -69,8 +70,8 @@ export function ShopPage() {
           {FLAVORS.map((flavor, index) => {
             const pack = flavor.packs[pick[index]] ?? flavor.packs[0];
             const sizes = bagSizes(flavor.id);
-            const size = sizes?.[0] ?? null;
-            const key = variantKey(flavor.id, size?.label, pack.count);
+            const size = sizes?.[oz[index]] ?? sizes?.[0] ?? null;
+            const key = variantKey(flavor.id, sizeToken(size), pack.count);
             const price = variantPrice(catalog, key);
             return (
               <article
@@ -105,6 +106,21 @@ export function ShopPage() {
                 ) : (
                   <>
                 
+                {sizes && sizes.length > 1 ? (
+                  <div className="oz" role="group" aria-label={`${flavor.name} bag size`}>
+                    {sizes.map((item, sizeIndex) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        data-on={oz[index] === sizeIndex}
+                        aria-pressed={oz[index] === sizeIndex}
+                        onClick={() => setOz((prev) => prev.map((v, i) => (i === index ? sizeIndex : v)))}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="sizes" role="group" aria-label={`${flavor.name} pack size`}>
                   {flavor.packs[0]?.count === 1 ? (
                     <div className="size-one">

@@ -10,7 +10,7 @@ This is the clean source project, not a compiled build. All 12 original GLB mode
 ## Shopify headless
 - `VITE_SHOPIFY_DOMAIN`: actual Shopify `*.myshopify.com` domain (no protocol or path).
 - `VITE_SHOPIFY_PUBLIC_TOKEN`: PUBLIC Storefront API access token from the Headless channel. Do not use an Admin API or private Storefront token.
-- `VITE_SHOPIFY_VARIANTS`: JSON object using the exact keys in `shopify-variants.example.json` and actual `gid://shopify/ProductVariant/...` IDs. Replace every null; do not paste the example unchanged. Products/variants must be published to the Headless channel. Coming-soon products are excluded from the template. The current salted/unsalted size is 5.25 oz only; obsolete size keys were removed.
+- `VITE_SHOPIFY_VARIANTS`: JSON object using the exact keys in `shopify-variants.example.json` and actual `gid://shopify/ProductVariant/...` IDs. Replace every null; do not paste the example unchanged. Products/variants must be published to the Headless channel. Coming-soon products are excluded from the template. Original salted and unsalted stay at 5.25 oz. The blue SALTED and green UNSALTED jumbo bags keep the existing `*-bag-*` keys for 15.9 oz and add `*-5.25 oz-*` keys. Those new keys stay unavailable until their Shopify variant IDs are filled in.
 
 The storefront gets prices and availability from Shopify and creates a Shopify-hosted checkout. Missing/unavailable mappings or stale prices block checkout rather than fabricating a sale. Confirm the entire purchase flow with your actual Shopify store before switching DNS. The ZIP contains no store credentials.
 

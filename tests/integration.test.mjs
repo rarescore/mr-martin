@@ -4,7 +4,7 @@ import { parseConfig, fetchCatalog, createCheckout, variantKey, variantPrice } f
 import { validateSubmission } from '../src/site/form-validation.ts';
 import { submitToProvider } from '../src/site/form-provider.server.ts';
 import { readFileSync, existsSync } from 'node:fs';
-import { FLAVORS, bagSizes } from '../src/martin/data.ts';
+import { FLAVORS, bagSizes, sizeToken } from '../src/martin/data.ts';
 const key=variantKey('salted','5.25 oz',3);
 const gid='gid://shopify/ProductVariant/123';
 const config=parseConfig('test.myshopify.com','test-token',JSON.stringify({[key]:gid}));
@@ -62,6 +62,6 @@ test('sitemap covers each sellable product and journal article without preview o
 });
 test('variant mapping template enumerates every active size and pack combination',()=>{
  const template=JSON.parse(readFileSync(new URL('../shopify-variants.example.json',import.meta.url),'utf8'));
- const expected=FLAVORS.filter(f=>!f.soon).flatMap(f=>(bagSizes(f.id)??[null]).flatMap(size=>f.packs.map(pack=>variantKey(f.id,size?.label,pack.count))));
+ const expected=FLAVORS.filter(f=>!f.soon).flatMap(f=>(bagSizes(f.id)??[null]).flatMap(size=>f.packs.map(pack=>variantKey(f.id,sizeToken(size),pack.count))));
  assert.deepEqual(Object.keys(template).sort(),expected.sort());assert.equal(Object.values(template).every(value=>value===null),true);
 });
