@@ -59,6 +59,7 @@ export function JournalPage() {
               <h2>{post.title}</h2>
               <p>{post.category} · <time dateTime={post.dateModified}>{journalDate(post.dateModified)}</time> · {post.minutes} min read</p>
             </div>
+            {post.cover ? <img src={post.cover} alt="" width={post.coverWidth} height={post.coverHeight} loading="lazy" decoding="async" /> : null}
           </a>
         ))}
       </div>
