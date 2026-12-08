@@ -1139,8 +1139,12 @@
 }
 
 @media (max-width: 800px) {
-  .trade { height: auto; min-height: 0; }
-  .trade-sticky { position: relative; height: auto; min-height: 0; overflow: visible; }
+  .trade { height: auto; min-height: 160svh; }
+  .trade-sticky { position: sticky; top: 0; height: auto; min-height: 100svh; overflow: visible; }
+  .trade-shot,
+  .trade-shade,
+  .trade-white { height: 100svh; bottom: auto; }
+  .trade-white { transform-origin: center center; }
   .trade-copy {
     position: relative;
     inset: auto;

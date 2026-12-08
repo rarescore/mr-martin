@@ -66,14 +66,24 @@ export function TradeSection() {
     const update = () => {
       frame = 0;
       const sticky = el.querySelector<HTMLElement>(".trade-sticky");
-      const desktop = window.matchMedia("(min-width: 801px)").matches;
+      const mobile = window.matchMedia("(max-width: 800px)").matches;
+      const desktop = !mobile;
       const natural = desktop && (window.innerHeight <= 820 || (sticky?.offsetHeight ?? 0) > window.innerHeight + 2);
       el.dataset.natural = natural ? "true" : "false";
+      const rect = el.getBoundingClientRect();
       const total = el.offsetHeight - (sticky?.offsetHeight ?? window.innerHeight);
-      const p = reduce || total <= 0 ? 1 : Math.min(1, Math.max(0, -el.getBoundingClientRect().top / total));
-      const open = natural ? 0 : reduce ? 1 : Math.min(1, p / 0.82);
+      const view = window.innerHeight;
+      const p = reduce
+        ? 1
+        : mobile
+          ? Math.min(1, Math.max(0, (view * 0.92 - rect.top) / (view * 0.7)))
+          : total <= 0
+            ? 1
+            : Math.min(1, Math.max(0, -rect.top / total));
+      const open = !mobile && natural ? 0 : reduce ? 1 : Math.min(1, p / 0.82);
       const cover = Math.max(0, 1 - open);
       if (white.current) {
+        white.current.style.transformOrigin = "center center";
         white.current.style.transform = `scaleX(${cover})`;
         white.current.style.opacity = cover < 0.012 ? "0" : "1";
       }

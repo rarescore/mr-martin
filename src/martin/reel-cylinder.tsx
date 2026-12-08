@@ -5,7 +5,7 @@ export function ReelCylinder({ reels }: { reels: readonly Reel[] }) {
   const count = reels.length;
   const loop = [...reels, ...reels, ...reels];
   const stripRef = useRef<HTMLDivElement>(null);
-  const strideRef = useRef({ stride: 0, card: 0, width: 0 });
+  const strideRef = useRef({ stride: 0, card: 0, width: 0, origin: 0 });
   const [pos, setPos] = useState(count);
   const [jump, setJump] = useState(false);
   const [layout, setLayout] = useState(0);
@@ -13,17 +13,23 @@ export function ReelCylinder({ reels }: { reels: readonly Reel[] }) {
   const [muted, setMuted] = useState(true);
   const opened = open == null ? null : reels[open];
   const metrics = strideRef.current;
-  const shift = layout >= 0 && metrics.width ? metrics.width / 2 - (pos * metrics.stride + metrics.card / 2) : 0;
+  const shift = layout >= 0 && metrics.width ? metrics.width / 2 - (metrics.origin + pos * metrics.stride + metrics.card / 2) : 0;
 
   useEffect(() => {
     const strip = stripRef.current;
     if (!strip) return;
     const measure = () => {
-      const card = strip.querySelector<HTMLElement>(".reel-card");
+      const cards = strip.querySelectorAll<HTMLElement>(".reel-card");
       const track = strip.querySelector<HTMLElement>(".reel-track");
-      if (!card || !track) return;
-      const gap = Number.parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
-      strideRef.current = { stride: card.offsetWidth + gap, card: card.offsetWidth, width: strip.clientWidth };
+      if (!track || cards.length < 2) return;
+      const gap = Number.parseFloat(getComputedStyle(track).columnGap || "0") || 0;
+      const stride = cards[1].offsetLeft - cards[0].offsetLeft || cards[0].offsetWidth + gap;
+      strideRef.current = {
+        stride,
+        card: cards[0].offsetWidth,
+        width: strip.clientWidth,
+        origin: cards[0].offsetLeft,
+      };
       setLayout((value) => value + 1);
     };
     measure();
