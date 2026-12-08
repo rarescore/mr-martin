@@ -80,6 +80,7 @@ export function ProductPage({ id }: { id: string }) {
     <div
       className="page product-page"
       data-flav-tone={flavor.tone}
+      data-fit={pack.count >= 6 || (Boolean(sizes && sizes.length > 1) && pack.count >= 3) ? "true" : "false"}
       style={{
         background: flavor.tone === "ink" ? flavor.ink : flavor.paper,
         color: flavor.tone === "ink" ? flavor.paper : flavor.ink,

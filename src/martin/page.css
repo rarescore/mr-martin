@@ -3229,4 +3229,31 @@ html.mm-seen #loader { display: none !important; }
 @media (max-width: 819px) {
   .product-page .size-pick { margin-top: 16px; text-align: center; }
   .product-page .product-buy .oz button { min-height: 58px; }
+  .product-page[data-fit="true"] .product {
+    padding-top: 76px;
+    gap: 4px;
+  }
+  .product-page[data-fit="true"] .product-stage {
+    height: 24svh;
+    min-height: 132px;
+    max-height: 188px;
+  }
+  .product-page[data-fit="true"] .product-buy h1 {
+    font-size: 32px;
+    line-height: 0.95;
+  }
+  .product-page[data-fit="true"] .product-sub {
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .product-page[data-fit="true"] .size-pick { margin-top: 8px; }
+  .product-page[data-fit="true"] .size-label { margin-bottom: 6px; font-size: 15px; }
+  .product-page[data-fit="true"] .product-buy .oz { gap: 8px; }
+  .product-page[data-fit="true"] .product-buy .oz button { min-height: 44px; padding: 4px 8px; }
+  .product-page[data-fit="true"] .pack-label { margin: 8px 0 0; font-size: 16px; }
+  .product-page[data-fit="true"] .pack-options { gap: 8px; margin-top: 8px; }
+  .product-page[data-fit="true"] .pack-options button { min-height: 44px; padding: 6px; }
+  .product-page[data-fit="true"] .pack-options button b { font-size: 17px; }
+  .product-page[data-fit="true"] .buy-now { margin-top: 8px; min-height: 48px; font-size: 18px; }
 }
