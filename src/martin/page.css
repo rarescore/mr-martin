@@ -2989,7 +2989,7 @@ html.mm-seen #loader { display: none !important; }
   .cards { overscroll-behavior-x: contain; }
   .shop-page .shop { padding-top: 96px; }
   .shop-page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 16px; gap: 12px; }
-  .product { grid-template-columns: minmax(0, 1fr); gap: 10px; width: calc(100% - 32px); padding-top: 84px; }
+  .product { grid-template-columns: minmax(0, 1fr); gap: 10px; width: calc(100% - 32px); padding-top: 132px; }
   .product-gallery { display: block; }
   .product-kicker,
   .product-story,
@@ -3014,9 +3014,9 @@ html.mm-seen #loader { display: none !important; }
   }
   .pack-short { display: inline; }
   .product-page .product-stage {
-    height: 28svh;
-    min-height: 148px;
-    max-height: 200px;
+    height: 42svh;
+    min-height: 240px;
+    max-height: none;
     margin-top: 0;
     background: transparent;
     border-radius: 0;
