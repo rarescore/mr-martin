@@ -892,7 +892,7 @@ export function MartinPage() {
         const src = pumpkin
           ? `/bags/bits/pumpkin-${i % 4}.png`
           : alpine
-            ? `/bags/bits/alpine-${i % 4}.webp?v=white`
+            ? `/bags/bits/alpine-${i % 4}.webp?v=shell`
             : piece.src;
         if (bit.dataset.bit !== src) {
           bit.dataset.bit = src;
@@ -914,7 +914,7 @@ export function MartinPage() {
         const sc = (narrow ? 0.52 : 0.82) * (0.42 + 0.8 * travel) * (piece.size / 88);
         const tumble = pumpkin ? Math.cos(life * Math.PI * (2.4 + (i % 3) * 0.7) + i) : 0.65 + Math.abs(Math.cos(life * Math.PI * 2 + i)) * 0.35;
         const flip = pumpkin ? Math.max(0.14, Math.abs(tumble)) : tumble;
-        const box = pumpkin ? Math.round(piece.size * 1.2) : piece.size;
+        const box = pumpkin ? Math.round(piece.size * 1.2) : alpine ? Math.round(piece.size * 1.45) : piece.size;
         bit.style.width = `${box}px`;
         bit.style.height = `${box}px`;
         bit.style.opacity = String(env * clamp(life * 4.5, 0, 1));
