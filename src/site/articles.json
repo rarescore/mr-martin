@@ -545,7 +545,7 @@
     "minutes": 7,
     "wordCount": 1465,
     "cover": "/images/journal/sunflower-seed-recipes-1200.webp",
-    "alt": "A burger with tomato, onion, greens, and a sesame bun",
+    "alt": "A bowl of cereal topped with banana slices on a breakfast table",
     "coverWidth": 1200,
     "coverHeight": 675,
     "author": "Mr. Martin Editorial Team",
@@ -604,7 +604,7 @@
       "cooking with sunflower seeds"
     ],
     "searchIntent": "Informational: full recipes for meals and toppings, distinct from quick snack ideas.",
-    "coverCaption": "A sesame bun, tomato, onion, and greens.",
+    "coverCaption": "Cereal and banana, the bowl kernels finish.",
     "featureImages": [
       {
         "src": "/images/journal/features/sunflower-seed-recipes-detail.webp",
