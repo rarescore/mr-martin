@@ -15,11 +15,8 @@ test('all 12 products retain unique IDs, valid palettes, packs, photos, and mode
     for (const u of [f.front, f.back, f.model]) assert.ok(existsSync(asset(u)), u);
   }
 });
-test('dynamic studio galleries and sunflower/pumpkin seed sprites exist', () => {
-  for (const id of ['salted','unsalted','alpine','salted-jumbo','dill-pickle','creamy-ranch','chili-pineapple','chili-lime','alfredo-garlic','pumpkin']) {
-    for (let n=1;n<=5;n++) assert.ok(existsSync(asset(`/products/${id}-${n}.webp`)));
-  }
-  for (const u of [...SEEDS,...Array.from({length:4},(_,i)=>`/bags/bits/pumpkin-${i}.png`)]) assert.ok(existsSync(asset(u)));
+test('sunflower and pumpkin seed sprites exist', () => {
+  for (const u of [...SEEDS, ...Array.from({ length: 4 }, (_, i) => `/bags/bits/pumpkin-${i}.png`)]) assert.ok(existsSync(asset(u)));
 });
 test('article covers and reel video/poster pairs exist', () => {
   assert.equal(articles.length, 16);

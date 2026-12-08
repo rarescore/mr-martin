@@ -2560,73 +2560,6 @@ html.mm-seen #loader { display: none !important; }
   border-color: transparent transparent transparent #fff;
 }
 
-.reel-stage {
-  position: absolute;
-  left: -8%;
-  width: 116%;
-  top: 0;
-  bottom: 92px;
-  outline: none;
-}
-
-.reel-stage canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.reel-stage canvas:active { cursor: grabbing; }
-
-.reel-foot {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-}
-
-.reel-now { margin: 0; }
-.reel-now span {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2vw, 32px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-transform: none;
-  color: inherit;
-}
-.reel-now a,
-.reel-now em {
-  display: block;
-  margin-top: 6px;
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: inherit;
-}
-.reel-now a { text-decoration: underline; text-underline-offset: 3px; }
-
-.reel-pause {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
 .reel-lightbox {
   position: fixed;
   inset: 0;
@@ -3089,9 +3022,6 @@ html.mm-seen #loader { display: none !important; }
   .prev { display: grid; left: 14px; right: auto; }
   .hero-copy h1 { white-space: normal; font-size: clamp(32px, 10vw, 52px); line-height: 0.98; text-wrap: balance; }
   .hero-copy h1 span { overflow-wrap: anywhere; }
-  .reel-pause { display: none; }
-  .reel-stage { bottom: 22%; }
-  .reel-foot { bottom: 12%; }
 }
 
 /* Pack counts and prices: heavy numerals, solid contrast on every colorway. */
