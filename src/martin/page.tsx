@@ -1369,8 +1369,7 @@ export function MartinPage() {
       <section className="reels" id="reels" ref={reelsRef}>
         <div className="reels-head">
           <h2>
-            Thank you for the support
-            <br />
+            <span>Thank you for the support</span>
             Around the world
           </h2>
         </div>

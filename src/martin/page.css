@@ -2449,9 +2449,9 @@ html.mm-seen #loader { display: none !important; }
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 680px;
-  padding: 0;
+  height: auto;
+  min-height: 0;
+  padding: 0 0 28px;
   background: var(--paper, #F4EFE4);
   color: var(--ink, #1A2147);
   overflow: hidden;
@@ -2476,17 +2476,75 @@ html.mm-seen #loader { display: none !important; }
 }
 
 .reels h2 {
-  font-size: clamp(34px, 4.4vw, 64px);
+  font-size: clamp(42px, 5.6vw, 84px);
   line-height: 0.92;
   letter-spacing: -0.03em;
   text-transform: uppercase;
   color: inherit;
 }
+.reels h2 span {
+  display: block;
+  margin-bottom: 12px;
+  font-size: clamp(13px, 1.35vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  line-height: 1.2;
+}
 
 .reel-mount {
   position: relative;
-  flex: 1;
+  flex: none;
   min-height: 0;
+}
+
+.reel-strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  width: 100%;
+  height: min(46vh, 440px);
+  margin: 0;
+  padding: 6px 0 8px;
+  overflow: hidden;
+}
+.reel-card {
+  position: relative;
+  flex: 0 0 15vw;
+  height: 74%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #1a2147;
+  cursor: pointer;
+}
+.reel-card[data-slot="-2"],
+.reel-card[data-slot="2"] { height: 64%; flex-basis: 13vw; }
+.reel-card[data-on="true"] { flex-basis: 22vw; height: 100%; }
+.reel-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel-strip .reel-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(255, 255, 255, 0.16);
+  opacity: 1;
+}
+.reel-strip .reel-play::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 16px;
+  border-style: solid;
+  border-width: 10px 0 10px 16px;
+  border-color: transparent transparent transparent #fff;
 }
 
 .reel-stage {
@@ -2598,8 +2656,14 @@ html.mm-seen #loader { display: none !important; }
 
 @media (max-width: 900px) {
   .reels-head { padding-top: 88px; }
-  .reels h2 { font-size: clamp(28px, 7.4vw, 40px); }
-  .reel-stage { left: -14%; width: 128%; bottom: 104px; }
+  .reels h2 { font-size: clamp(36px, 10vw, 56px); }
+  .reel-strip { height: min(38vh, 320px); }
+  .reel-card[data-slot="-2"],
+  .reel-card[data-slot="2"] { display: none; }
+  .reel-card { flex-basis: 27vw; height: 78%; border-radius: 16px; }
+  .reel-card[data-on="true"] { flex-basis: 40vw; height: 100%; }
+  .reel-strip .reel-play { width: 44px; height: 44px; }
+  .reel-strip .reel-play::before { left: 17px; top: 12px; border-width: 9px 0 9px 14px; }
 }
 
 .page .reviews {
@@ -2925,7 +2989,7 @@ html.mm-seen #loader { display: none !important; }
   .cards { overscroll-behavior-x: contain; }
   .shop-page .shop { padding-top: 96px; }
   .shop-page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 16px; gap: 12px; }
-  .product { grid-template-columns: minmax(0, 1fr); gap: 10px; width: calc(100% - 32px); padding-top: 132px; }
+  .product { grid-template-columns: minmax(0, 1fr); gap: 10px; width: calc(100% - 32px); padding-top: 84px; }
   .product-gallery { display: block; }
   .product-kicker,
   .product-story,
@@ -2950,9 +3014,9 @@ html.mm-seen #loader { display: none !important; }
   }
   .pack-short { display: inline; }
   .product-page .product-stage {
-    height: 42svh;
-    min-height: 240px;
-    max-height: none;
+    height: 28svh;
+    min-height: 148px;
+    max-height: 200px;
     margin-top: 0;
     background: transparent;
     border-radius: 0;
@@ -3229,31 +3293,4 @@ html.mm-seen #loader { display: none !important; }
 @media (max-width: 819px) {
   .product-page .size-pick { margin-top: 16px; text-align: center; }
   .product-page .product-buy .oz button { min-height: 58px; }
-  .product-page[data-fit="true"] .product {
-    padding-top: 76px;
-    gap: 4px;
-  }
-  .product-page[data-fit="true"] .product-stage {
-    height: 24svh;
-    min-height: 132px;
-    max-height: 188px;
-  }
-  .product-page[data-fit="true"] .product-buy h1 {
-    font-size: 32px;
-    line-height: 0.95;
-  }
-  .product-page[data-fit="true"] .product-sub {
-    margin-top: 2px;
-    font-size: 15px;
-    line-height: 1.2;
-  }
-  .product-page[data-fit="true"] .size-pick { margin-top: 8px; }
-  .product-page[data-fit="true"] .size-label { margin-bottom: 6px; font-size: 15px; }
-  .product-page[data-fit="true"] .product-buy .oz { gap: 8px; }
-  .product-page[data-fit="true"] .product-buy .oz button { min-height: 44px; padding: 4px 8px; }
-  .product-page[data-fit="true"] .pack-label { margin: 8px 0 0; font-size: 16px; }
-  .product-page[data-fit="true"] .pack-options { gap: 8px; margin-top: 8px; }
-  .product-page[data-fit="true"] .pack-options button { min-height: 44px; padding: 6px; }
-  .product-page[data-fit="true"] .pack-options button b { font-size: 17px; }
-  .product-page[data-fit="true"] .buy-now { margin-top: 8px; min-height: 48px; font-size: 18px; }
 }
