@@ -4,6 +4,46 @@ export type Catalog = Record<string, Variant>;
 export type ShopifyConfig = { domain: string; token: string; mapping: Record<string, string> };
 export const variantKey = (id: string, size: string | undefined, count: number) => `${id}-${size ?? "bag"}-${count}`;
 
+// Live variant IDs. The Vercel value can be shorter than this list; missing keys still sell.
+const VARIANTS: Record<string, string> = {
+  "salted-5.25 oz-1": "gid://shopify/ProductVariant/68430559608922",
+  "salted-5.25 oz-3": "gid://shopify/ProductVariant/68430559641690",
+  "salted-5.25 oz-6": "gid://shopify/ProductVariant/68430559674458",
+  "salted-5.25 oz-12": "gid://shopify/ProductVariant/40134944686170",
+  "unsalted-5.25 oz-1": "gid://shopify/ProductVariant/68430559772762",
+  "unsalted-5.25 oz-3": "gid://shopify/ProductVariant/68430559805530",
+  "unsalted-5.25 oz-6": "gid://shopify/ProductVariant/68430559838298",
+  "unsalted-5.25 oz-12": "gid://shopify/ProductVariant/40134945767514",
+  "alpine-bag-1": "gid://shopify/ProductVariant/68430599487578",
+  "alpine-bag-3": "gid://shopify/ProductVariant/68430599520346",
+  "alpine-bag-6": "gid://shopify/ProductVariant/68430599553114",
+  "alpine-bag-12": "gid://shopify/ProductVariant/40169125314650",
+  "salted-jumbo-bag-1": "gid://shopify/ProductVariant/68430598799450",
+  "salted-jumbo-bag-3": "gid://shopify/ProductVariant/68430598832218",
+  "salted-jumbo-bag-6": "gid://shopify/ProductVariant/68430598864986",
+  "salted-jumbo-bag-12": "gid://shopify/ProductVariant/41794232189018",
+  "salted-jumbo-5.25 oz-1": "gid://shopify/ProductVariant/68517603901530",
+  "salted-jumbo-5.25 oz-3": "gid://shopify/ProductVariant/68517603934298",
+  "salted-jumbo-5.25 oz-6": "gid://shopify/ProductVariant/68517603967066",
+  "salted-jumbo-5.25 oz-12": "gid://shopify/ProductVariant/68517603999834",
+  "premium-jumbo-bag-1": "gid://shopify/ProductVariant/68430599356506",
+  "premium-jumbo-bag-3": "gid://shopify/ProductVariant/68430599389274",
+  "premium-jumbo-bag-6": "gid://shopify/ProductVariant/68430599422042",
+  "premium-jumbo-bag-12": "gid://shopify/ProductVariant/41794235498586",
+  "premium-jumbo-5.25 oz-1": "gid://shopify/ProductVariant/68517600198746",
+  "premium-jumbo-5.25 oz-3": "gid://shopify/ProductVariant/68517600231514",
+  "premium-jumbo-5.25 oz-6": "gid://shopify/ProductVariant/68517600264282",
+  "premium-jumbo-5.25 oz-12": "gid://shopify/ProductVariant/68517600297050",
+  "premium-jumbo-106-bag-1": "gid://shopify/ProductVariant/68431633678426",
+  "premium-jumbo-106-bag-3": "gid://shopify/ProductVariant/68431633711194",
+  "premium-jumbo-106-bag-6": "gid://shopify/ProductVariant/68431633743962",
+  "premium-jumbo-106-bag-12": "gid://shopify/ProductVariant/68431633776730",
+  "pumpkin-bag-1": "gid://shopify/ProductVariant/68430666203226",
+  "pumpkin-bag-3": "gid://shopify/ProductVariant/68430666235994",
+  "pumpkin-bag-6": "gid://shopify/ProductVariant/68430666268762",
+  "pumpkin-bag-12": "gid://shopify/ProductVariant/68430666301530",
+};
+
 export function parseConfig(domain: string, token: string, raw: string): ShopifyConfig | null {
   if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(domain) || !token || !raw) return null;
   try {
@@ -17,7 +57,9 @@ export function parseConfig(domain: string, token: string, raw: string): Shopify
 
 export function getConfig() {
   const env = import.meta.env;
-  return parseConfig(env?.VITE_SHOPIFY_DOMAIN ?? "", env?.VITE_SHOPIFY_PUBLIC_TOKEN ?? "", env?.VITE_SHOPIFY_VARIANTS ?? "");
+  const parsed = parseConfig(env?.VITE_SHOPIFY_DOMAIN ?? "", env?.VITE_SHOPIFY_PUBLIC_TOKEN ?? "", env?.VITE_SHOPIFY_VARIANTS ?? "");
+  if (!parsed) return null;
+  return { ...parsed, mapping: { ...VARIANTS, ...parsed.mapping } };
 }
 
 async function graph<T>(config: ShopifyConfig, query: string, variables: Record<string, unknown>, request: typeof fetch = fetch): Promise<T> {
