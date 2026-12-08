@@ -886,8 +886,14 @@ export function MartinPage() {
           return;
         }
         const piece = PIECES[i];
-        const pumpkin = FLAVORS[active].id === "pumpkin";
-        const src = pumpkin ? `/bags/bits/pumpkin-${i % 4}.png` : piece.src;
+        const flavorId = FLAVORS[active].id;
+        const pumpkin = flavorId === "pumpkin";
+        const alpine = flavorId === "alpine";
+        const src = pumpkin
+          ? `/bags/bits/pumpkin-${i % 4}.png`
+          : alpine
+            ? `/bags/bits/alpine-${i % 4}.webp`
+            : piece.src;
         if (bit.dataset.bit !== src) {
           bit.dataset.bit = src;
           bit.style.backgroundImage = `url(${src})`;
