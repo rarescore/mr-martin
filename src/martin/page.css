@@ -3073,22 +3073,10 @@ html.mm-seen #loader { display: none !important; }
 }
 
 .product-page .pack-options button[data-on="true"],
-.product-page .product-buy .oz button[data-on="true"],
-.product-page .buy-now,
-.product-page[data-flav-tone="ink"] .pack-options button[data-on="true"],
-.product-page[data-flav-tone="ink"] .product-buy .oz button[data-on="true"],
-.product-page[data-flav-tone="ink"] .buy-now {
+.product-page[data-flav-tone="ink"] .pack-options button[data-on="true"] {
   background: var(--ink, #1a2147);
   color: var(--paper, #fff7e7);
   border-color: var(--ink, #1a2147);
-}
-
-.product-page[data-flav-tone="ink"] .pack-options button[data-on="true"],
-.product-page[data-flav-tone="ink"] .product-buy .oz button[data-on="true"],
-.product-page[data-flav-tone="ink"] .buy-now {
-  background: var(--paper, #fff7e7);
-  color: var(--ink, #1a2147);
-  border-color: var(--paper, #fff7e7);
 }
 
 .product-page .pack-options button[data-on="true"] em,
@@ -3173,3 +3161,65 @@ html.mm-seen #loader { display: none !important; }
 /* Route-safe 3D loading: reserve the final stage; never stretch a temporary poster. */
 .product-model-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: inherit; font-size: 14px; opacity: .55; }
 .product-model-fallback img { aspect-ratio: auto 867 / 1400; object-fit: contain; object-position: center; max-width: 100%; max-height: 100%; }
+
+.product-page .size-pick { margin-top: 22px; }
+.product-page .size-label {
+  display: block;
+  margin: 0 0 10px;
+  font-size: clamp(17px, 1.8vw, 22px);
+  font-weight: 650;
+}
+.product-page .product-buy .oz {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 0;
+  justify-content: stretch;
+}
+.product-page .product-buy .oz button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--accent, #c47e12);
+  background: transparent;
+  color: inherit;
+  font-size: clamp(16px, 1.6vw, 20px);
+}
+.product-page .product-buy .oz button b { font-weight: 750; line-height: 1.1; }
+.product-page .product-buy .oz button small {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.product-page .product-buy .oz button[data-on="true"],
+.product-page[data-flav-tone="ink"] .product-buy .oz button[data-on="true"] {
+  background: var(--accent, #c47e12);
+  color: var(--on-accent, #fff7e7);
+  border-color: var(--accent, #c47e12);
+}
+.product-page .product-buy .oz button[data-on="true"] small { opacity: 1; }
+.product-page .buy-now,
+.product-page[data-flav-tone="ink"] .buy-now {
+  background: var(--accent, #c47e12);
+  color: var(--on-accent, #fff7e7);
+  border-color: var(--accent, #c47e12);
+}
+.product-folds .fold-list {
+  margin: 0 0 16px;
+  padding: 0 0 0 1.15em;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.product-folds .fold-list li { margin: 0 0 6px; }
+@media (max-width: 819px) {
+  .product-page .size-pick { margin-top: 16px; text-align: center; }
+  .product-page .product-buy .oz button { min-height: 58px; }
+}

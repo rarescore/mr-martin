@@ -9,6 +9,14 @@ import { noteAdd, useTrack } from "./track-ui";
 import { SiteFooter } from "@/site/footer";
 import { ProductView } from "./product-view";
 
+function onAccent(hex: string) {
+  const n = hex.replace("#", "");
+  const r = parseInt(n.slice(0, 2), 16);
+  const g = parseInt(n.slice(2, 4), 16);
+  const b = parseInt(n.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? "#1A2147" : "#FFF7E7";
+}
+
 export function ProductPage({ id }: { id: string }) {
   const flavor = FLAVORS.find((item) => item.id === id);
   const copy = flavor ? PRODUCT_COPY[flavor.id] : undefined;
@@ -78,6 +86,7 @@ export function ProductPage({ id }: { id: string }) {
         ["--paper" as string]: flavor.paper,
         ["--ink" as string]: flavor.ink,
         ["--accent" as string]: flavor.accent,
+        ["--on-accent" as string]: onAccent(flavor.accent),
       }}
     >
       <header className="nav" data-tone={flavor.tone === "ink" ? "light" : "ink"}>
@@ -126,18 +135,22 @@ export function ProductPage({ id }: { id: string }) {
           </ul>
 
           {sizes && sizes.length > 1 ? (
-            <div className="oz" role="group" aria-label={`${flavor.name} bag size`}>
-              {sizes.map((item, i) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  data-on={(sizeIndex < 0 ? 0 : sizeIndex) === i}
-                  aria-pressed={(sizeIndex < 0 ? 0 : sizeIndex) === i}
-                  onClick={() => setSizeIndex(i)}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="size-pick">
+              <p className="size-label">Bag size</p>
+              <div className="oz" role="group" aria-label={`${flavor.name} bag size`}>
+                {sizes.map((item, i) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    data-on={(sizeIndex < 0 ? 0 : sizeIndex) === i}
+                    aria-pressed={(sizeIndex < 0 ? 0 : sizeIndex) === i}
+                    onClick={() => setSizeIndex(i)}
+                  >
+                    <b>{item.label}</b>
+                    <small>{item.grams}</small>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : null}
           <p className="pack-label">Choose your pack</p>
@@ -176,7 +189,12 @@ export function ProductPage({ id }: { id: string }) {
           <div className="product-folds">
             <details>
               <summary>Product details</summary>
-              <p>{copy.more}</p><p className="desktop-story">{copy.story}</p>
+              <p>{copy.more}</p>
+              <ul className="fold-list">
+                {copy.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
             </details>
             <details>
               <summary>Ingredients & nutrition</summary>
