@@ -28,7 +28,8 @@ export const Route = createFileRoute("/")({
       ...meta,
       links: [
         ...(meta.links ?? []),
-        { rel: "preload", href: "/models/bags/striped-salted.glb", as: "fetch", crossOrigin: "anonymous" },
+        { rel: "preload", href: "/models/bags/premium-jumbo-blue-450g.glb", as: "fetch", crossOrigin: "anonymous" },
+        { rel: "preload", href: "/bags/stills/salted-jumbo.webp", as: "image" },
       ],
     };
   },

@@ -172,6 +172,7 @@ function copyRender(
 
 export function tickBags() {
   if (!stage || contextLost) return;
+  let drawn = 0;
   const bags = [...document.querySelectorAll<HTMLElement>(".bag[data-bag-view]")];
   bags.sort((a, b) => Number(a.dataset.bagPri ?? "9") - Number(b.dataset.bagPri ?? "9"));
   for (const el of bags) {
@@ -188,21 +189,24 @@ export function tickBags() {
       view.style.opacity = "1"; // parent already controls the fade
       el.dataset.model = "on";
     }
+    if (drew === "drew" && ++drawn >= 2) return;
   }
 
   for (const img of document.querySelectorAll<HTMLImageElement>('img[data-card-render]')) {
     const url = img.dataset.bagView;
     const rect = img.getBoundingClientRect();
-    const visible = img.dataset.cardRender === "on" && rect.width > 2 && rect.height > 2 && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight;
-    if (!visible || !url || !stage.has(url)) {
+    const visible = img.dataset.cardRender === "on" && rect.width > 2 && rect.height > 2 && rect.right > 0 && rect.left < innerWidth && rect.bottom > -80 && rect.top < innerHeight + 240;
+    if (!url || !stage.has(url)) {
       delete img.dataset.model;
       continue;
     }
+    if (!visible) continue;
     const view = viewFor(img);
     if (!view) continue;
     const drew = copyRender(view, url, Number(img.dataset.rx ?? "0"), Number(img.dataset.ry ?? "0"), 0);
     if (drew !== "miss") { img.style.transform = ""; img.dataset.model = "on"; }
     else delete img.dataset.model;
+    if (drew === "drew" && ++drawn >= 2) return;
   }
 
 }

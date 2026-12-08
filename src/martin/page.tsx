@@ -985,12 +985,24 @@ export function MartinPage() {
     import("./bags3d").then(({ ensureBagStage, tickBags }) => {
       if (cancel) return;
       bagTick = tickBags;
-      void ensureBagStage(near);
+      void ensureBagStage(near).then(() => {
+        const rest = urls.filter((url) => !near.includes(url));
+        void ensureBagStage(rest);
+      });
     });
     return () => {
       cancel = true;
     };
   }, [shown]);
+
+  useEffect(() => {
+    const extras = FLAVORS.flatMap((flavor, index) => {
+      const model = bagSizes(flavor.id)?.[oz[index]]?.model;
+      return model ? [model] : [];
+    });
+    if (!extras.length) return;
+    void import("./bags3d").then(({ ensureBagStage }) => ensureBagStage(extras));
+  }, [oz]);
 
   useEffect(() => {
     const cap = window.setTimeout(() => setModelReady(true), 4500);
@@ -1210,6 +1222,7 @@ export function MartinPage() {
             const pack = f.packs[pick[i]] ?? f.packs[0];
             const sizes = bagSizes(f.id);
             const size = sizes?.[oz[i]] ?? sizes?.[0] ?? null;
+            const model = size?.model ?? f.model;
             const key = variantKey(f.id, sizeToken(size), pack.count);
             const price = variantPrice(catalog, key);
             return (
@@ -1248,7 +1261,7 @@ export function MartinPage() {
                 </h3>
                 <div className="pk">
                   <a href={f.soon ? `#${f.id}` : `/product/${f.id}`} ref={(n) => { pkRefs.current[i] = n; }}>
-                    <img alt="" data-bag-view={f.model} data-bag-still={f.id} data-card-render="on" />
+                    <img src={bagPoster(f)} alt="" data-bag-view={model} data-bag-still={f.id} data-card-render="on" />
                   </a>
                 </div>
                 {f.soon ? (

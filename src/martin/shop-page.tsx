@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FLAVORS, bagPoster, bagSizes, sizeToken } from "./data";
 import { CartIcon, SiteMenu, DesktopLinks } from "./menu";
 import { withLine } from "./cart";
@@ -19,6 +19,35 @@ export function ShopPage() {
   const { catalog, status } = useCatalog();
 
   const count = lines.reduce((sum, line) => sum + line.qty, 0);
+
+  useEffect(() => {
+    let stop = false;
+    let raf = 0;
+    void import("./bags3d").then(({ ensureBagStage, tickBags }) => {
+      if (stop) return;
+      const loop = () => {
+        tickBags();
+        if (!stop) raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+      const imgs = [...document.querySelectorAll<HTMLImageElement>("img[data-card-render]")];
+      const urls = [...new Set(imgs.map((img) => img.dataset.bagView).filter((url): url is string => Boolean(url)))];
+      const visible = urls.filter((url) => {
+        const img = imgs.find((item) => item.dataset.bagView === url);
+        if (!img) return false;
+        const rect = img.getBoundingClientRect();
+        return rect.bottom > -80 && rect.top < window.innerHeight + 280;
+      });
+      const first = visible.length ? visible : urls.slice(0, 4);
+      void ensureBagStage(first).then(() => {
+        if (!stop) void ensureBagStage(urls);
+      });
+    });
+    return () => {
+      stop = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [oz]);
 
   function addBag(index: number) {
     const flavor = FLAVORS[index];
@@ -71,6 +100,7 @@ export function ShopPage() {
             const pack = flavor.packs[pick[index]] ?? flavor.packs[0];
             const sizes = bagSizes(flavor.id);
             const size = sizes?.[oz[index]] ?? sizes?.[0] ?? null;
+            const model = size?.model ?? flavor.model;
             const key = variantKey(flavor.id, sizeToken(size), pack.count);
             const price = variantPrice(catalog, key);
             return (
@@ -93,13 +123,9 @@ export function ShopPage() {
                 </h3>
                 <p className="sub">{flavor.line}</p>
                 <div className="pk">
-                  {flavor.soon ? (
-                    <img alt="" data-bag-view={flavor.model} data-bag-still={flavor.id} />
-                  ) : (
-                    <a href={`/product/${flavor.id}`}>
-                      <img alt="" data-bag-view={flavor.model} data-bag-still={flavor.id} />
-                    </a>
-                  )}
+                  <a href={flavor.soon ? `#${flavor.id}` : `/product/${flavor.id}`}>
+                    <img src={bagPoster(flavor)} alt="" data-bag-view={model} data-bag-still={flavor.id} data-card-render="on" />
+                  </a>
                 </div>
                 {flavor.soon ? (
                   <SoonNote id={`shop-${flavor.id}`} name={flavor.name} />
