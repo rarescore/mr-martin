@@ -1138,6 +1138,21 @@
   .site-foot-base p { font-size: 12px; line-height: 1.35; }
 }
 
+@media (max-width: 800px) {
+  .trade { height: auto; min-height: 0; }
+  .trade-sticky { position: relative; height: auto; min-height: 0; overflow: visible; }
+  .trade-copy {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: min(560px, calc(100% - 32px));
+    margin-inline: auto;
+    padding: 88px 0 64px;
+    justify-content: flex-start;
+  }
+  .trade-copy button { margin-bottom: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .review { animation: none; }
 }
