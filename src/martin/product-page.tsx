@@ -80,6 +80,7 @@ export function ProductPage({ id }: { id: string }) {
     <div
       className="page product-page"
       data-flav-tone={flavor.tone}
+      data-sized={sizes && sizes.length > 1 ? "true" : "false"}
       style={{
         background: flavor.tone === "ink" ? flavor.ink : flavor.paper,
         color: flavor.tone === "ink" ? flavor.paper : flavor.ink,

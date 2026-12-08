@@ -3003,6 +3003,7 @@ html.mm-seen #loader { display: none !important; }
   .shop-page .shop { padding-top: 96px; }
   .shop-page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 16px; gap: 12px; }
   .product { grid-template-columns: minmax(0, 1fr); gap: 10px; width: calc(100% - 32px); padding-top: 132px; }
+  .product-page[data-sized="true"] .product { padding-top: 72px; }
   .product-gallery { display: block; }
   .product-kicker,
   .product-story,
