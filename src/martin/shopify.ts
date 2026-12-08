@@ -57,9 +57,17 @@ export function parseConfig(domain: string, token: string, raw: string): Shopify
 
 export function getConfig() {
   const env = import.meta.env;
-  const parsed = parseConfig(env?.VITE_SHOPIFY_DOMAIN ?? "", env?.VITE_SHOPIFY_PUBLIC_TOKEN ?? "", env?.VITE_SHOPIFY_VARIANTS ?? "");
-  if (!parsed) return null;
-  return { ...parsed, mapping: { ...VARIANTS, ...parsed.mapping } };
+  const domain = env?.VITE_SHOPIFY_DOMAIN ?? "";
+  const token = env?.VITE_SHOPIFY_PUBLIC_TOKEN ?? "";
+  if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(domain) || !token) return null;
+  let extra: Record<string, string> = {};
+  try {
+    const mapping: unknown = JSON.parse(env?.VITE_SHOPIFY_VARIANTS ?? "");
+    if (mapping && typeof mapping === "object" && !Array.isArray(mapping)) {
+      extra = Object.fromEntries(Object.entries(mapping).filter(([, id]) => typeof id === "string" && /^gid:\/\/shopify\/ProductVariant\/\d+$/.test(id)));
+    }
+  } catch { /* The env value is not JSON. The built-in list still sells. */ }
+  return { domain, token, mapping: { ...VARIANTS, ...extra } };
 }
 
 async function graph<T>(config: ShopifyConfig, query: string, variables: Record<string, unknown>, request: typeof fetch = fetch): Promise<T> {
