@@ -2670,6 +2670,7 @@ html.mm-seen #loader { display: none !important; }
 @media (max-width: 900px) {
   .reels-head { padding-top: 88px; }
   .reels h2 { font-size: clamp(36px, 10vw, 56px); }
+  .reels { padding-bottom: 88px; }
   .reel-strip { --reel-w: 46vw; --reel-gap: 12px; height: min(46vh, 380px); }
   .reel-card { height: 78%; border-radius: 16px; }
   .reel-strip .reel-play { width: 44px; height: 44px; }
