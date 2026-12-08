@@ -10,6 +10,7 @@ export function PageShell({
   children,
   ink,
   plain,
+  white,
 }: {
   kicker?: string;
   title?: string;
@@ -17,12 +18,13 @@ export function PageShell({
   children: ReactNode;
   ink?: boolean;
   plain?: boolean;
+  white?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useCart();
   return (
-    <div className={ink ? "site site-ink" : "site"}>
+    <div className={["site", ink ? "site-ink" : "", white ? "site-white" : ""].filter(Boolean).join(" ")}>
       <header className="site-nav">
         <a className="brand" href="/">
           <img className="logo" src="/logo.webp" alt="Mr. Martin" />

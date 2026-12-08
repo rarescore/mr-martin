@@ -20,7 +20,7 @@ const POLICIES = [
   ["Privacy Policy", "/privacy"],
   ["Terms of Service", "/terms"],
   ["Cookie Policy", "/cookies"],
-  ["Refund Policy", "/refund"],
+  ["Returns & refunds", "/refund"],
   ["Shipping Policy", "/shipping"],
 ];
 
@@ -149,7 +149,11 @@ export function SiteFooter() {
         </a>
         <div className="site-foot-legal">
           <p>
-            Mr. Martin, Inc. · 622 Glenoaks Blvd, San Fernando, CA 91340 · (818) 361-9999 ·{" "}
+            Mr. Martin, Inc. ·{" "}
+            <a href="https://maps.google.com/?q=622+Glenoaks+Blvd,+San+Fernando,+CA+91340">622 Glenoaks Blvd, San Fernando, CA 91340</a>
+            {" · "}
+            <a href="tel:+18183619999">(818) 361-9999</a>
+            {" · "}
             <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>
           </p>
           <button

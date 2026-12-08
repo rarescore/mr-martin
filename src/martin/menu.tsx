@@ -12,7 +12,7 @@ const POLICIES = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
   { href: "/cookies", label: "Cookie Policy" },
-  { href: "/refund", label: "Refund policy" },
+  { href: "/refund", label: "Returns & refunds" },
   { href: "/shipping", label: "Shipping Policy" },
   { href: "/faqs", label: "FAQs" },
 ];

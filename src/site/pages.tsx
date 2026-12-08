@@ -1,11 +1,10 @@
 import { useFormSubmit } from "@/site/form-submit";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { FLAVORS } from "@/martin/data";
 import { FAQS } from "./copy";
-import { PRIVACY, REFUND, SHIPPING, TERMS, COOKIES, SITE_PRIVACY, SITE_REFUND, SITE_TERMS } from "./policies";
 import ARTICLES from "./articles.json";
 import { FormConsent } from "./consent";
-import { DocBody, PageShell } from "./shell";
+import { PageShell } from "./shell";
 
 function useSent() {
   const [sent, setSent] = useState(false);
@@ -108,7 +107,7 @@ export function ContactPage() {
   };
   const message = (consentId: string, label: string) =>
     sent ? (
-      <p className="contact-thanks">Got it. We'll write back from info@mrmartin.com.</p>
+      <p className="contact-thanks">Got it. We'll write back from <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>.</p>
     ) : (
       <form className="site-form contact-form" onSubmit={onSubmit}>
         <label>
@@ -131,7 +130,7 @@ export function ContactPage() {
       </form>
     );
   return (
-    <PageShell plain>
+    <PageShell plain white>
       <div className="contact contact-desk">
         <aside className="contact-panel">
           <header className="contact-hero">
@@ -142,7 +141,7 @@ export function ContactPage() {
             <a href="tel:+18183619999"><b>Call us</b><span>(818) 361-9999</span></a>
             <a href="mailto:info@mrmartin.com"><b>Email us</b><span>info@mrmartin.com</span></a>
           </div>
-          <address>Mr. Martin, Inc.<br />622 Glenoaks Blvd<br />San Fernando, CA 91340</address>
+          <address>Mr. Martin, Inc.<br /><a href="https://maps.google.com/?q=622+Glenoaks+Blvd,+San+Fernando,+CA+91340">622 Glenoaks Blvd<br />San Fernando, CA 91340</a></address>
         </aside>
         <div className="contact-message-panel">
           <h2>Send a message</h2>
@@ -179,9 +178,11 @@ export function ContactPage() {
           <address>
             Mr. Martin, Inc.
             <br />
-            622 Glenoaks Blvd
-            <br />
-            San Fernando, CA 91340
+            <a href="https://maps.google.com/?q=622+Glenoaks+Blvd,+San+Fernando,+CA+91340">
+              622 Glenoaks Blvd
+              <br />
+              San Fernando, CA 91340
+            </a>
           </address>
         </div>
       </div>
@@ -191,7 +192,7 @@ export function ContactPage() {
 
 export function FaqPage() {
   return (
-    <PageShell kicker="FAQs" title="Before you write us.">
+    <PageShell kicker="FAQs" title="Before you write us." white>
       <div className="faqs">
         {FAQS.map((item) => (
           <details key={item.q}>
@@ -249,62 +250,215 @@ export function SearchPage() {
   );
 }
 
+function CompanyCard() {
+  return (
+    <address className="policy-card">
+      <p>Mr. Martin, Inc.</p>
+      <a href="https://maps.google.com/?q=622+Glenoaks+Blvd,+San+Fernando,+CA+91340">622 Glenoaks Blvd, San Fernando, CA 91340</a>
+      <a href="tel:+18183619999">(818) 361-9999</a>
+      <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>
+    </address>
+  );
+}
+
+function Policy({
+  title,
+  sections,
+}: {
+  title: string;
+  sections: { heading: string; body: ReactNode }[];
+}) {
+  return (
+    <PageShell kicker="Our policies" title={title} white>
+      <div className="policy">
+        <CompanyCard />
+        {sections.map((section) => (
+          <section key={section.heading}>
+            <h2>{section.heading}</h2>
+            {section.body}
+          </section>
+        ))}
+      </div>
+    </PageShell>
+  );
+}
+
 export function DoNotSellPage() {
   return (
-    <PageShell kicker="Our policies" title="Do not sell my personal information">
-      <DocBody
-        paragraphs={[
-          "Mr. Martin does not sell your personal information.",
-          "This marketing site does not run Google Analytics or advertising pixels. Checkout on the Shopify store may use the tools named in the store privacy policy. We share an order with Shopify so the bag can be paid for and shipped. We do not sell that information.",
-          "To ask us not to share your information for advertising, write info@mrmartin.com with the subject “Do not sell or share my personal information.” Include the email on your order so we can find it.",
-          "California residents can use this page for that request. We will not discriminate against you for asking.",
-        ]}
-      />
-    </PageShell>
+    <Policy
+      title="Do not sell my personal information"
+      sections={[
+        {
+          heading: "We do not sell it",
+          body: <p>Mr. Martin does not sell personal information, and we do not share it for cross-context advertising.</p>,
+        },
+        {
+          heading: "How to ask",
+          body: (
+            <p>
+              Email <a href="mailto:info@mrmartin.com?subject=Do%20not%20sell%20or%20share%20my%20personal%20information">info@mrmartin.com</a> with
+              the subject “Do not sell or share my personal information.” Include the email on the order so we can find it.
+              California residents can use this page for that request. We will not treat you differently for asking.
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }
 
 export function PrivacyPage() {
   return (
-    <PageShell kicker="Our policies" title="Privacy Policy">
-      <DocBody paragraphs={SITE_PRIVACY} />
-      <h2 className="doc-split">Store checkout policy</h2>
-      <DocBody paragraphs={PRIVACY} />
-    </PageShell>
+    <Policy
+      title="Privacy Policy"
+      sections={[
+        {
+          heading: "These pages",
+          body: <p>This site collects only what you type into a form, and the cookie choice saved in this browser. We do not sell that information.</p>,
+        },
+        {
+          heading: "Orders",
+          body: <p>Payment and shipping are completed on the Shopify store, not on these pages. Shopify’s own privacy policy covers that checkout.</p>,
+        },
+        {
+          heading: "Your request",
+          body: (
+            <p>
+              To ask what we have, or to correct or delete it, email <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>.
+              Cookie choices are under <a href="/cookies">Cookie Policy</a>.
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }
 
 export function RefundPage() {
   return (
-    <PageShell kicker="Our policies" title="Refund policy">
-      <DocBody paragraphs={REFUND} />
-      <DocBody paragraphs={SITE_REFUND} />
-    </PageShell>
+    <Policy
+      title="Returns and refunds"
+      sections={[
+        {
+          heading: "10 days",
+          body: <p>You have 10 days after you receive the order to ask for a return. Opened food cannot be returned.</p>,
+        },
+        {
+          heading: "What we can take back",
+          body: <p>The bag must be unused, in the condition you received it, in the original packaging, with proof of purchase.</p>,
+        },
+        {
+          heading: "How to start",
+          body: (
+            <p>
+              Email <a href="mailto:info@mrmartin.com">info@mrmartin.com</a> before you send anything back. A bag sent without a yes from us is not accepted.
+              If it is damaged or the wrong item, write as soon as you open it.
+            </p>
+          ),
+        },
+        {
+          heading: "The refund",
+          body: <p>If we accept it, the refund goes to the original payment method, usually within 10 business days of that approval. The store where you paid issues it. Banks can take longer to show it.</p>,
+        },
+      ]}
+    />
   );
 }
 
 export function ShippingPage() {
   return (
-    <PageShell kicker="Our policies" title="Shipping policy">
-      <DocBody paragraphs={SHIPPING} />
-      <p className="doc-aside">Shipping and tracking for a paid order are handled on the Shopify store.</p>
-    </PageShell>
+    <Policy
+      title="Shipping policy"
+      sections={[
+        {
+          heading: "Processing",
+          body: <p>Orders are processed within 2–3 business days. We do not ship on weekends or holidays. A busy week can add a few days. If the delay is long, we will email or call.</p>,
+        },
+        {
+          heading: "Tracking",
+          body: <p>You get a shipment email with the tracking number once it leaves. The number is usually active within 24 hours.</p>,
+        },
+        {
+          heading: "Customs",
+          body: <p>Duties, tariffs, and taxes charged in delivery are the buyer’s. Mr. Martin does not pay those.</p>,
+        },
+        {
+          heading: "Damage in transit",
+          body: (
+            <p>
+              Keep the packaging and email <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>. We will tell you whether the claim goes to the carrier.
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }
 
 export function TermsPage() {
   return (
-    <PageShell kicker="Our policies" title="Terms of Service">
-      <DocBody paragraphs={TERMS} />
-      <DocBody paragraphs={SITE_TERMS} />
-    </PageShell>
+    <Policy
+      title="Terms of Service"
+      sections={[
+        {
+          heading: "This site",
+          body: <p>“We” means Mr. Martin, Inc. Using the site means you accept these terms. If you do not, do not use the site.</p>,
+        },
+        {
+          heading: "Orders",
+          body: <p>A purchase is completed on the Shopify store. The terms you accept at that checkout cover the order. We can refuse or limit an order, and prices can change.</p>,
+        },
+        {
+          heading: "Age",
+          body: <p>You must be the age of majority where you live, or have a parent’s consent.</p>,
+        },
+        {
+          heading: "Returns and privacy",
+          body: (
+            <p>
+              Returns follow the <a href="/refund">returns and refunds</a> policy. Personal information follows the <a href="/privacy">privacy policy</a>.
+            </p>
+          ),
+        },
+        {
+          heading: "The pages",
+          body: <p>Product photos and the Mr. Martin name belong to Mr. Martin, Inc. Nothing here is medical or nutrition advice. The bag you buy is the label that counts. The site is provided as is.</p>,
+        },
+        {
+          heading: "California",
+          body: <p>These pages are governed by California law. We can update these terms by posting the new version here.</p>,
+        },
+      ]}
+    />
   );
 }
 
 export function CookiesPage() {
   return (
-    <PageShell kicker="Our policies" title="Cookie Policy">
-      <DocBody paragraphs={COOKIES} />
-    </PageShell>
+    <Policy
+      title="Cookie Policy"
+      sections={[
+        {
+          heading: "Necessary",
+          body: <p>One cookie remembers your choice in this browser. The site works if that is the only one. It is not sold.</p>,
+        },
+        {
+          heading: "Optional",
+          body: <p>If you allow it, the site font loads. If you do not, it does not. These pages do not run advertising or analytics cookies.</p>,
+        },
+        {
+          heading: "Change it",
+          body: (
+            <p>
+              Open cookie settings any time. The same control is in the footer.
+              <br />
+              <button type="button" className="policy-settings" onClick={() => window.dispatchEvent(new Event("mm-open-consent"))}>
+                Cookie settings
+              </button>
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }
