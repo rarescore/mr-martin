@@ -11,6 +11,7 @@ export function PageShell({
   ink,
   plain,
   white,
+  journal,
 }: {
   kicker?: string;
   title?: string;
@@ -19,12 +20,13 @@ export function PageShell({
   ink?: boolean;
   plain?: boolean;
   white?: boolean;
+  journal?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useCart();
   return (
-    <div className={["site", ink ? "site-ink" : "", white ? "site-white" : ""].filter(Boolean).join(" ")}>
+    <div className={["site", ink ? "site-ink" : "", white ? "site-white" : "", journal ? "site-journal" : ""].filter(Boolean).join(" ")}>
       <header className="site-nav">
         <a className="brand" href="/">
           <img className="logo" src="/logo.webp" alt="Mr. Martin" />
@@ -38,10 +40,10 @@ export function PageShell({
         </div>
       </header>
       {menu ? <SiteMenu onClose={() => setMenu(false)} /> : null}
-      <main className={ink ? "site-main site-main-ink" : plain ? "site-main site-main-plain" : "site-main"} id="main">
-        {ink || plain ? null : kicker ? <p className="site-kicker">{kicker}</p> : null}
-        {ink || plain ? null : title ? <h1>{title}</h1> : null}
-        {ink || plain ? null : lede ? <p className="site-lede">{lede}</p> : null}
+      <main className={journal ? "site-main site-main-journal" : ink ? "site-main site-main-ink" : plain ? "site-main site-main-plain" : "site-main"} id="main">
+        {ink || plain || journal ? null : kicker ? <p className="site-kicker">{kicker}</p> : null}
+        {ink || plain || journal ? null : title ? <h1>{title}</h1> : null}
+        {ink || plain || journal ? null : lede ? <p className="site-lede">{lede}</p> : null}
         {children}
       </main>
       <SiteFooter />

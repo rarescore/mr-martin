@@ -12,28 +12,54 @@ function useSent() {
   return { sent, setSent, error, setError };
 }
 
+function journalDate(iso: string) {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(iso))
+    .toUpperCase();
+}
+
 export function JournalPage() {
+  const [filter, setFilter] = useState("All");
+  const categories = ["All", ...Array.from(new Set(ARTICLES.map((post) => post.category)))];
+  const pool = filter === "All" ? ARTICLES : ARTICLES.filter((post) => post.category === filter);
+  const featured = pool[0];
+  const rest = pool.slice(1);
   return (
-    <PageShell ink>
-      <header className="journal-hero journal-editorial-hero">
-        <p>Mr. Martin Journal</p>
-        <h1>The Seed Journal</h1>
-        <div className="journal-deck">Practical seed guides, recipes, flavor comparisons and stories worth sharing.</div>
-      </header>
-      <div className="journal-editorial-grid" aria-label="All articles">
-        {ARTICLES.map((post, index) => (
-          <article className={`journal-editorial-card${post.cover ? "" : " journal-text-only"}`} key={post.slug}>
-            <a href={`/articles/${post.slug}`} className="journal-card-link">
-              {post.cover && <img src={post.cover} alt={post.alt} width={post.coverWidth} height={post.coverHeight}
-                loading={index < 3 ? "eager" : "lazy"} decoding="async" />}
-              <div className="journal-card-copy">
-                <p className="journal-card-meta">{post.category} <span aria-hidden="true">·</span> {post.minutes} min read</p>
-                <h2>{post.title}</h2>
-                <p className="journal-card-description">{post.description}</p>
-                <span className="journal-card-read">Read article <span aria-hidden="true">→</span></span>
-              </div>
-            </a>
-          </article>
+    <PageShell journal>
+      {featured ? (
+        <article className="haven-feature">
+          <div>
+            <p className="haven-kicker">{filter === "All" ? "New" : featured.category} · {featured.minutes} min read</p>
+            <h1>{featured.title}</h1>
+            <a className="haven-read" href={`/articles/${featured.slug}`}>Read now</a>
+            <div className="haven-pills">
+              <span>{featured.category}</span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={featured.dateModified}>{journalDate(featured.dateModified)}</time>
+            </div>
+          </div>
+          <a href={`/articles/${featured.slug}`} className="haven-photo">
+            {featured.cover ? <img src={featured.cover} alt={featured.alt} width={featured.coverWidth} height={featured.coverHeight} /> : null}
+          </a>
+        </article>
+      ) : (
+        <p className="haven-empty">Nothing in that category yet.</p>
+      )}
+      <div className="haven-filters" role="tablist" aria-label="Article categories">
+        {categories.map((category) => (
+          <button key={category} type="button" role="tab" aria-selected={filter === category} data-on={filter === category} onClick={() => setFilter(category)}>
+            {category}
+          </button>
+        ))}
+      </div>
+      <div className="haven-list">
+        {rest.map((post) => (
+          <a key={post.slug} className="haven-row" href={`/articles/${post.slug}`}>
+            <div>
+              <h2>{post.title}</h2>
+              <p>{post.category} · <time dateTime={post.dateModified}>{journalDate(post.dateModified)}</time> · {post.minutes} min read</p>
+            </div>
+          </a>
         ))}
       </div>
     </PageShell>

@@ -34,6 +34,8 @@ export const Route = createFileRoute("/articles/$slug")({
           description: post.description,
           articleSection: post.category,
           dateModified: post.dateModified,
+          datePublished: post.dateModified,
+          keywords: [post.primaryKeyword, ...(post.secondaryKeywords ?? [])].filter(Boolean).join(", "),
           wordCount: post.wordCount,
           citation: post.sources.map((source) => source.url),
           inLanguage: "en-US",
