@@ -109,8 +109,8 @@ export function ProductPage({ id }: { id: string }) {
       <article className="product" id="main">
         <div className="product-gallery">
           <div className="product-stage">
-            {flavor.model ? (
-              <ProductView url={flavor.model} count={pack.count} name={flavor.name} />
+            {(size?.model ?? flavor.model) ? (
+              <ProductView url={size?.model ?? flavor.model!} count={pack.count} name={flavor.name} />
             ) : (
               <img src={flavor.front} alt={`${flavor.name} bag`} />
             )}

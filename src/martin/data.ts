@@ -1,6 +1,6 @@
 export type Pack = { count: number; price: number; label: string; note: string; best?: boolean };
 
-export type BagSize = { label: string; grams: string; unit: number; token?: string };
+export type BagSize = { label: string; grams: string; unit: number; token?: string; model?: string };
 
 export function bagPoster(flavor: { id: string; front: string; model?: string }) {
   return flavor.model ? `/bags/stills/${flavor.id}.webp` : flavor.front;
@@ -13,13 +13,13 @@ export function bagSizes(id: string): BagSize[] | null {
   if (id === "salted-jumbo") {
     return [
       { label: "15.9 oz", grams: "450 g", unit: 12.99, token: "bag" },
-      { label: "5.25 oz", grams: "149 g", unit: 12.99 },
+      { label: "5.25 oz", grams: "149 g", unit: 12.99, model: "/models/bags/premium-jumbo-salted-149g.glb" },
     ];
   }
   if (id === "premium-jumbo") {
     return [
       { label: "15.9 oz", grams: "450 g", unit: 14.99, token: "bag" },
-      { label: "5.25 oz", grams: "149 g", unit: 14.99 },
+      { label: "5.25 oz", grams: "149 g", unit: 14.99, model: "/models/bags/premium-jumbo-unsalted-149g.glb" },
     ];
   }
   return null;
@@ -104,7 +104,7 @@ export const FLAVORS: Flavor[] = [
     tone: "light",
     front: "/bags/alpine-front.webp",
     back: "/bags/alpine-back.webp",
-    model: "/models/bags/alpine-salted.glb",
+    model: "/models/bags/alpine-white-250g.glb",
     line: "Alpine Salted",
     packs: [
       { count: 1, price: 9.99, label: "One bag", note: "8.81 oz" },

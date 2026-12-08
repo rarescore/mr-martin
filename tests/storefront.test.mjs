@@ -44,7 +44,9 @@ test('cart works with blocked storage and on the server', () => {
 test('model manifest contains no orphan files', () => {
   const manifest=JSON.parse(readFileSync(asset('/models/bags/manifest.json'),'utf8'));
   const actual=readdirSync(asset('/models/bags')).filter(n=>n.endsWith('.glb')).sort();
-  assert.deepEqual(actual, FLAVORS.map(f=>f.model.split('/').pop()).sort());
+  const sizeModels = ['salted-jumbo', 'premium-jumbo'].flatMap((id) => bagSizes(id).map((size) => size.model).filter(Boolean));
+  const expected = [...FLAVORS.map((f) => f.model.split('/').pop()), ...sizeModels.map((model) => model.split('/').pop())].sort();
+  assert.deepEqual(actual, expected);
   assert.ok(manifest.every(m=>actual.includes(m.file)));
 });
 test('pricing helpers retain existing behavior', () => {
