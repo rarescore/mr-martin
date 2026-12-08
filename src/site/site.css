@@ -1139,11 +1139,11 @@
 }
 
 @media (max-width: 800px) {
-  .trade { height: auto; min-height: 160svh; }
-  .trade-sticky { position: sticky; top: 0; height: auto; min-height: 100svh; overflow: visible; }
+  .trade { height: auto; min-height: 0; }
+  .trade-sticky { position: relative; top: auto; height: auto; min-height: 0; overflow: visible; }
   .trade-shot,
   .trade-shade,
-  .trade-white { height: 100svh; bottom: auto; }
+  .trade-white { inset: 0; height: 100%; bottom: 0; }
   .trade-white { transform-origin: center center; }
   .trade-copy {
     position: relative;
@@ -1151,10 +1151,20 @@
     transform: none;
     width: min(560px, calc(100% - 32px));
     margin-inline: auto;
-    padding: 88px 0 64px;
+    padding: 88px 0 48px;
     justify-content: flex-start;
   }
-  .trade-copy button { margin-bottom: 12px; }
+  .trade-copy button { margin-bottom: 8px; }
+  .site-foot { padding: 28px 20px 22px; border-top: 1px solid color-mix(in srgb, #fff7e7 22%, transparent); }
+  .site-foot-grid { gap: 16px 18px; }
+  .site-foot-label { margin-bottom: 6px; }
+  .site-foot li { margin-bottom: 2px; }
+  .site-foot a, .site-foot-news p, .site-foot-base p { font-size: 14px; line-height: 1.3; }
+  .site-foot-news p { margin-bottom: 8px; }
+  .site-social { margin-top: 10px; }
+  .site-foot-base { margin-top: 16px; padding-top: 12px; gap: 10px; }
+  .site-foot-base .logo { height: 44px; }
+  .site-credit { margin-top: 14px; padding-top: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
