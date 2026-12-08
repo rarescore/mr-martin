@@ -2,9 +2,9 @@ import { useEffect } from "react";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/journal", label: "Articles" },
   { href: "/shop", label: "Shop" },
   { href: "/about", label: "About" },
+  { href: "/journal", label: "Articles" },
   { href: "/contact", label: "Contact us" },
 ];
 

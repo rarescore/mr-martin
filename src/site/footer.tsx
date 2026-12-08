@@ -5,9 +5,9 @@ import { FormConsent } from "./consent";
 
 const MENU = [
   ["Home", "/"],
-  ["Articles", "/journal"],
   ["Shop", "/shop"],
   ["About", "/about"],
+  ["Articles", "/journal"],
   ["Contact us", "/contact"],
 ];
 

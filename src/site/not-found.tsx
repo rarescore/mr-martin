@@ -16,6 +16,7 @@ export function NotFoundPage() {
         <nav aria-label="Leave this page">
           <a href="/">Home</a>
           <a href="/shop">Shop</a>
+          <a href="/about">About</a>
           <a href="/journal">Articles</a>
           <a href="/contact">Contact us</a>
         </nav>

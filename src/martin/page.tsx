@@ -26,6 +26,8 @@ import { variantKey } from "./shopify";
 import { railDockProgress, railPosition } from "./rail-motion";
 import { noteAdd, useTrack } from "./track-ui";
 
+const START = Math.max(0, FLAVORS.findIndex((flavor) => flavor.id === "salted-jumbo"));
+
 let bagTick = () => {};
 
 type Anim = { from: number; to: number; start: number; dur: number };
@@ -131,7 +133,7 @@ function SiteLoader({ ready, onDone }: { ready: boolean; onDone: () => void }) {
 }
 
 export function MartinPage() {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(START);
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
   const [nav, setNav] = useState("flavors");
@@ -178,7 +180,7 @@ export function MartinPage() {
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const pkRefs = useRef<(HTMLElement | null)[]>([]);
   const bitRefs = useRef<(HTMLElement | null)[]>([]);
-  const shownRef = useRef(0);
+  const shownRef = useRef(START);
   const stepRef = useRef(0);
   const autoRef = useRef(true);
   const goToRef = useRef<(n: number) => void>(() => {});
@@ -196,8 +198,8 @@ export function MartinPage() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) setAuto(false);
 
-    let pos = 0;
-    let target = 0;
+    let pos = START;
+    let target = START;
     let anim: Anim | null = null;
     let shelfAnim: { start: number; delay: number; dur: number } | null = reduce
       ? null
@@ -238,12 +240,13 @@ export function MartinPage() {
       return;
     }
 
-    page.style.setProperty("--flav", FLAVORS[0].color);
-    page.style.setProperty("--paper", FLAVORS[0].paper);
-    page.style.setProperty("--ink", FLAVORS[0].ink);
-    page.style.setProperty("--accent", FLAVORS[0].accent);
-    page.style.setProperty("--surface", FLAVORS[0].tone === "ink" ? FLAVORS[0].ink : FLAVORS[0].paper);
-    page.style.setProperty("--type", FLAVORS[0].tone === "ink" ? FLAVORS[0].paper : FLAVORS[0].ink);
+    const opening = FLAVORS[START];
+    page.style.setProperty("--flav", opening.color);
+    page.style.setProperty("--paper", opening.paper);
+    page.style.setProperty("--ink", opening.ink);
+    page.style.setProperty("--accent", opening.accent);
+    page.style.setProperty("--surface", opening.tone === "ink" ? opening.ink : opening.paper);
+    page.style.setProperty("--type", opening.tone === "ink" ? opening.paper : opening.ink);
 
     function surfaceOf(f: (typeof FLAVORS)[number]) {
       return f.tone === "ink" ? f.ink : f.paper;
@@ -991,7 +994,7 @@ export function MartinPage() {
 
   useEffect(() => {
     const cap = window.setTimeout(() => setModelReady(true), 4500);
-    const first = FLAVORS.find((flavor) => flavor.model)?.model;
+    const first = FLAVORS[START].model ?? FLAVORS.find((flavor) => flavor.model)?.model;
     if (!first) setModelReady(true);
     else {
       import("./bags3d").then(({ ensureBagStage }) => {
