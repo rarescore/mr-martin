@@ -819,6 +819,9 @@
   flex-wrap: wrap;
 }
 .site-foot-legal { display: grid; gap: 8px; max-width: 62em; }
+.site-foot-contact { display: grid; gap: 3px; }
+.site-foot-contact p { margin: 0; }
+.site-foot-contact span { font-weight: 650; }
 .site-foot-base p { margin: 0; font-size: 13px; line-height: 1.45; }
 .site-credit {
   max-width: 1180px;

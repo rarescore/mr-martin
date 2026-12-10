@@ -148,14 +148,23 @@ export function SiteFooter() {
           <img className="logo" src="/logo.webp" alt="Mr. Martin" />
         </a>
         <div className="site-foot-legal">
-          <p>
-            Mr. Martin, Inc. ·{" "}
-            <a href="https://maps.google.com/?q=622+Glenoaks+Blvd,+San+Fernando,+CA+91340">622 Glenoaks Blvd, San Fernando, CA 91340</a>
-            {" · "}
-            <a href="tel:+18183619999">(818) 361-9999</a>
-            {" · "}
-            <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>
-          </p>
+          <div className="site-foot-contact">
+            <p>Mr. Martin, Inc.</p>
+            <p>
+              <span>Address:</span>{" "}
+              <a href="https://maps.google.com/?q=622+Glenoaks+Blvd,+San+Fernando,+CA+91340">
+                622 Glenoaks Blvd, San Fernando, CA 91340
+              </a>
+            </p>
+            <p>
+              <span>Email:</span>{" "}
+              <a href="mailto:info@mrmartin.com">info@mrmartin.com</a>
+            </p>
+            <p>
+              <span>Office phone number:</span>{" "}
+              <a href="tel:+18183619999">(818) 361-9999</a>
+            </p>
+          </div>
           <button
             type="button"
             className="cookie-settings"
