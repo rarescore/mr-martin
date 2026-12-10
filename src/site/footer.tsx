@@ -144,8 +144,9 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="site-foot-base">
-        <a className="brand" href="/">
-          <img className="logo" src="/logo.webp" alt="Mr. Martin" />
+        <a className="site-foot-brand" href="/">
+          <img className="logo" src="/logo.webp" alt="" />
+          <span>Mr. Martin</span>
         </a>
         <div className="site-foot-legal">
           <div className="site-foot-contact">
