@@ -25,6 +25,8 @@ import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
+import { Route as CartSplatRouteImport } from './routes/cart.$'
+import { Route as CheckoutsSplatRouteImport } from './routes/checkouts.$'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +109,16 @@ const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
   path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CartSplatRoute = CartSplatRouteImport.update({
+  id: '/cart/$',
+  path: '/cart/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutsSplatRoute = CheckoutsSplatRouteImport.update({
+  id: '/checkouts/$',
+  path: '/checkouts/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -130,6 +142,8 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/cart/$': typeof CartSplatRoute
+  '/checkouts/$': typeof CheckoutsSplatRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -149,6 +163,8 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/cart/$': typeof CartSplatRoute
+  '/checkouts/$': typeof CheckoutsSplatRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesById {
@@ -169,6 +185,8 @@ export interface FileRoutesById {
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/cart/$': typeof CartSplatRoute
+  '/checkouts/$': typeof CheckoutsSplatRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +208,8 @@ export interface FileRouteTypes {
     | '/shop'
     | '/terms'
     | '/articles/$slug'
+    | '/cart/$'
+    | '/checkouts/$'
     | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -209,6 +229,8 @@ export interface FileRouteTypes {
     | '/shop'
     | '/terms'
     | '/articles/$slug'
+    | '/cart/$'
+    | '/checkouts/$'
     | '/product/$id'
   id:
     | '__root__'
@@ -228,6 +250,8 @@ export interface FileRouteTypes {
     | '/shop'
     | '/terms'
     | '/articles/$slug'
+    | '/cart/$'
+    | '/checkouts/$'
     | '/product/$id'
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +272,8 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   TermsRoute: typeof TermsRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
+  CartSplatRoute: typeof CartSplatRoute
+  CheckoutsSplatRoute: typeof CheckoutsSplatRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
@@ -365,6 +391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cart/$': {
+      id: '/cart/$'
+      path: '/cart/$'
+      fullPath: '/cart/$'
+      preLoaderRoute: typeof CartSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkouts/$': {
+      id: '/checkouts/$'
+      path: '/checkouts/$'
+      fullPath: '/checkouts/$'
+      preLoaderRoute: typeof CheckoutsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -392,6 +432,8 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   TermsRoute: TermsRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
+  CartSplatRoute: CartSplatRoute,
+  CheckoutsSplatRoute: CheckoutsSplatRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport
