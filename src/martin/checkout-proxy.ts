@@ -4,44 +4,43 @@ import type { IncomingHttpHeaders } from "node:http";
 
 const SHOP = "mrmartin-2.myshopify.com";
 const CHECKOUT_HOST = "mrmartin.com";
-const HOP = new Set(["transfer-encoding", "connection", "keep-alive", "trailer", "upgrade", "proxy-connection"]);
+const DROP_REQUEST = new Set(["host", "connection", "content-length", "transfer-encoding", "keep-alive", "upgrade", "proxy-connection", "te", "trailer", "accept-encoding"]);
+const DROP_RESPONSE = new Set(["transfer-encoding", "connection", "keep-alive", "trailer", "upgrade", "proxy-connection", "content-length", "content-encoding"]);
+const NO_BODY = new Set([204, 205, 304]);
+
+export const SHOPIFY_PATH = /^\/(cdn|checkouts|cart|checkout|shopify_pay|private_access_tokens|api)(\/|$)|^\/web-pixels/;
 
 // The storefront domain points here, but Shopify still owns checkout.
 // Ask Shopify's edge directly, with this store's host, and return its reply.
 export async function proxyCheckout(request: Request): Promise<Response> {
-  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD, POST" } });
-  }
   const url = new URL(request.url);
   const addresses = await resolve4(SHOP).catch(() => []);
   const ip = addresses[0];
   if (!ip) return new Response("Checkout is unavailable. Please try again.", { status: 502 });
 
-  const body = request.method === "POST" ? Buffer.from(await request.arrayBuffer()) : undefined;
+  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  const body = hasBody ? Buffer.from(await request.arrayBuffer()) : undefined;
   if (body && body.length > 1_000_000) return new Response("Checkout request is too large.", { status: 413 });
 
-  const headers: Record<string, string> = {
-    host: CHECKOUT_HOST,
-    "user-agent": request.headers.get("user-agent") ?? "Mozilla/5.0",
-    accept: request.headers.get("accept") ?? "text/html,application/xhtml+xml",
-    "accept-language": request.headers.get("accept-language") ?? "en-US,en;q=0.9",
-  };
-  const cookie = request.headers.get("cookie");
-  if (cookie) headers.cookie = cookie;
-  const contentType = request.headers.get("content-type");
-  if (contentType) headers["content-type"] = contentType;
+  const headers: Record<string, string> = { host: CHECKOUT_HOST };
+  request.headers.forEach((value, key) => {
+    if (!DROP_REQUEST.has(key)) headers[key] = value;
+  });
+  if (!headers.accept) headers.accept = "*/*";
   if (body) headers["content-length"] = String(body.length);
 
   const upstream = await askShopify(ip, request.method, url.pathname + url.search, headers, body);
-  if (!upstream) return new Response("Checkout is unavailable. Please try again.", { status: 502 });
+  if (!upstream || upstream.status < 200 || upstream.status > 599) return new Response("Checkout is unavailable. Please try again.", { status: 502 });
 
   const out = new Headers();
   for (const [key, value] of Object.entries(upstream.headers)) {
-    if (!value || HOP.has(key)) continue;
+    if (!value || DROP_RESPONSE.has(key)) continue;
     if (Array.isArray(value)) for (const item of value) out.append(key, item);
     else out.set(key, value);
   }
-  return new Response(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers: out });
+  const empty = request.method === "HEAD" || NO_BODY.has(upstream.status);
+  if (!empty) out.set("content-length", String(upstream.body.length));
+  return new Response(empty ? null : upstream.body, { status: upstream.status, headers: out });
 }
 
 function askShopify(ip: string, method: string, path: string, headers: Record<string, string>, body?: Buffer) {
@@ -53,7 +52,7 @@ function askShopify(ip: string, method: string, path: string, headers: Record<st
         let size = 0;
         res.on("data", (chunk: Buffer) => {
           size += chunk.length;
-          if (size > 2_000_000) {
+          if (size > 4_000_000) {
             res.destroy();
             resolve(null);
             return;

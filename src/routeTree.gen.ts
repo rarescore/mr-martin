@@ -24,10 +24,15 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as CartSplatRouteImport } from './routes/cart.$'
+import { Route as CdnSplatRouteImport } from './routes/cdn.$'
 import { Route as CheckoutsSplatRouteImport } from './routes/checkouts.$'
+import { Route as Private_access_tokensSplatRouteImport } from './routes/private_access_tokens.$'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as ServicesSplatRouteImport } from './routes/services.$'
+import { Route as Shopify_paySplatRouteImport } from './routes/shopify_pay.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -104,6 +109,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
   id: '/articles/$slug',
   path: '/articles/$slug',
@@ -114,14 +124,35 @@ const CartSplatRoute = CartSplatRouteImport.update({
   path: '/cart/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CdnSplatRoute = CdnSplatRouteImport.update({
+  id: '/cdn/$',
+  path: '/cdn/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutsSplatRoute = CheckoutsSplatRouteImport.update({
   id: '/checkouts/$',
   path: '/checkouts/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Private_access_tokensSplatRoute =
+  Private_access_tokensSplatRouteImport.update({
+    id: '/private_access_tokens/$',
+    path: '/private_access_tokens/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesSplatRoute = ServicesSplatRouteImport.update({
+  id: '/services/$',
+  path: '/services/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Shopify_paySplatRoute = Shopify_paySplatRouteImport.update({
+  id: '/shopify_pay/$',
+  path: '/shopify_pay/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -141,10 +172,15 @@ export interface FileRoutesByFullPath {
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
+  '/api/$': typeof ApiSplatRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/cart/$': typeof CartSplatRoute
+  '/cdn/$': typeof CdnSplatRoute
   '/checkouts/$': typeof CheckoutsSplatRoute
+  '/private_access_tokens/$': typeof Private_access_tokensSplatRoute
   '/product/$id': typeof ProductIdRoute
+  '/services/$': typeof ServicesSplatRoute
+  '/shopify_pay/$': typeof Shopify_paySplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -162,10 +198,15 @@ export interface FileRoutesByTo {
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
+  '/api/$': typeof ApiSplatRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/cart/$': typeof CartSplatRoute
+  '/cdn/$': typeof CdnSplatRoute
   '/checkouts/$': typeof CheckoutsSplatRoute
+  '/private_access_tokens/$': typeof Private_access_tokensSplatRoute
   '/product/$id': typeof ProductIdRoute
+  '/services/$': typeof ServicesSplatRoute
+  '/shopify_pay/$': typeof Shopify_paySplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -184,10 +225,15 @@ export interface FileRoutesById {
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
+  '/api/$': typeof ApiSplatRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/cart/$': typeof CartSplatRoute
+  '/cdn/$': typeof CdnSplatRoute
   '/checkouts/$': typeof CheckoutsSplatRoute
+  '/private_access_tokens/$': typeof Private_access_tokensSplatRoute
   '/product/$id': typeof ProductIdRoute
+  '/services/$': typeof ServicesSplatRoute
+  '/shopify_pay/$': typeof Shopify_paySplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -207,10 +253,15 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/shop'
     | '/terms'
+    | '/api/$'
     | '/articles/$slug'
     | '/cart/$'
+    | '/cdn/$'
     | '/checkouts/$'
+    | '/private_access_tokens/$'
     | '/product/$id'
+    | '/services/$'
+    | '/shopify_pay/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -228,10 +279,15 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/shop'
     | '/terms'
+    | '/api/$'
     | '/articles/$slug'
     | '/cart/$'
+    | '/cdn/$'
     | '/checkouts/$'
+    | '/private_access_tokens/$'
     | '/product/$id'
+    | '/services/$'
+    | '/shopify_pay/$'
   id:
     | '__root__'
     | '/'
@@ -249,10 +305,15 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/shop'
     | '/terms'
+    | '/api/$'
     | '/articles/$slug'
     | '/cart/$'
+    | '/cdn/$'
     | '/checkouts/$'
+    | '/private_access_tokens/$'
     | '/product/$id'
+    | '/services/$'
+    | '/shopify_pay/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -271,10 +332,15 @@ export interface RootRouteChildren {
   ShippingRoute: typeof ShippingRoute
   ShopRoute: typeof ShopRoute
   TermsRoute: typeof TermsRoute
+  ApiSplatRoute: typeof ApiSplatRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   CartSplatRoute: typeof CartSplatRoute
+  CdnSplatRoute: typeof CdnSplatRoute
   CheckoutsSplatRoute: typeof CheckoutsSplatRoute
+  Private_access_tokensSplatRoute: typeof Private_access_tokensSplatRoute
   ProductIdRoute: typeof ProductIdRoute
+  ServicesSplatRoute: typeof ServicesSplatRoute
+  Shopify_paySplatRoute: typeof Shopify_paySplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -384,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articles/$slug': {
       id: '/articles/$slug'
       path: '/articles/$slug'
@@ -398,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cdn/$': {
+      id: '/cdn/$'
+      path: '/cdn/$'
+      fullPath: '/cdn/$'
+      preLoaderRoute: typeof CdnSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkouts/$': {
       id: '/checkouts/$'
       path: '/checkouts/$'
@@ -405,11 +485,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/private_access_tokens/$': {
+      id: '/private_access_tokens/$'
+      path: '/private_access_tokens/$'
+      fullPath: '/private_access_tokens/$'
+      preLoaderRoute: typeof Private_access_tokensSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
       fullPath: '/product/$id'
       preLoaderRoute: typeof ProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/$': {
+      id: '/services/$'
+      path: '/services/$'
+      fullPath: '/services/$'
+      preLoaderRoute: typeof ServicesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shopify_pay/$': {
+      id: '/shopify_pay/$'
+      path: '/shopify_pay/$'
+      fullPath: '/shopify_pay/$'
+      preLoaderRoute: typeof Shopify_paySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -431,10 +532,15 @@ const rootRouteChildren: RootRouteChildren = {
   ShippingRoute: ShippingRoute,
   ShopRoute: ShopRoute,
   TermsRoute: TermsRoute,
+  ApiSplatRoute: ApiSplatRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   CartSplatRoute: CartSplatRoute,
+  CdnSplatRoute: CdnSplatRoute,
   CheckoutsSplatRoute: CheckoutsSplatRoute,
+  Private_access_tokensSplatRoute: Private_access_tokensSplatRoute,
   ProductIdRoute: ProductIdRoute,
+  ServicesSplatRoute: ServicesSplatRoute,
+  Shopify_paySplatRoute: Shopify_paySplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
